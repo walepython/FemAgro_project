@@ -36,6 +36,68 @@ urlpatterns = [
     name='paystack_webhook'),
     path('paystack/callback/',views.paystack_callback,
     name='paystack_callback'),
+    # donation success and failed urls
     path('donate/success/',views.donation_success,    name='donation_success'),
     path('donate/failed/',views.donation_failed,     name='donation_failed'),
+    # seller and makerketplace related urls
+    path('marketplace/seller/register/',views.seller_register,
+    name='seller_register'),
+    path('marketplace/seller/dashboard/',views.seller_dashboard,
+    name='seller_dashboard'),
+    path(
+    'marketplace/seller/enquiries/export/',
+    views.export_seller_enquiries,
+    name='export_seller_enquiries'),
+    path('marketplace/seller/listings/create/',
+    views.create_marketplace_listing,
+    name='create_marketplace_listing'),
+    path('marketplace/admin-dashboard/',views.custom_admin_dashboard,name='custom_admin_dashboard'),
+    path('marketplace/',views.marketplace_home,
+    name='marketplace_home'),
+
+    path('marketplace/admin-management/',views.marketplace_admin_management,
+        name='marketplace_admin_management'),
+
+
+    path(
+        'marketplace/admin-management/seller/<int:seller_id>/approve/',
+        views.approve_seller,
+        name='approve_seller'
+    ),
+    path(
+        'marketplace/admin-management/seller/<int:seller_id>/reject/',
+        views.reject_seller,
+    name='reject_seller'),
+    path('marketplace/admin-management/listing/<int:listing_id>/approve/',views.approve_listing,name='approve_listing'),
+    path('marketplace/admin-management/listing/<int:listing_id>/reject/', views.reject_listing, name='reject_listing'
+    ),
+    path(
+        'marketplace/admin-management/listing/<int:listing_id>/deactivate/',
+        views.deactivate_listing,
+        name='deactivate_listing'
+    ),
+
+    path(
+        'marketplace/admin-management/listing/<int:listing_id>/reactivate/',
+        views.reactivate_listing,
+        name='reactivate_listing'
+    ),
+    path('marketplace/product/<int:listing_id>/',
+    views.marketplace_product_detail,
+    name='marketplace_product_detail'),
+    path('marketplace/seller/enquiries/<int:enquiry_id>/status/',
+    views.update_enquiry_status,
+    name='update_enquiry_status'),
+
+    path('marketplace/seller/listings/<int:listing_id>/edit/',
+    views.edit_marketplace_listing,
+    name='edit_marketplace_listing'),
+
+    path(
+        'marketplace/seller/listings/<int:listing_id>/status/',
+        views.update_seller_listing_status,
+        name='update_seller_listing_status'
+    ),
+
+
 ]

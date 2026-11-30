@@ -16,6 +16,9 @@ from .models import (
     Testimonial,
     ContactMessage,
     Donation,
+    SellerProfile,
+    MarketplaceListing,
+    ProductEnquiry,
 )
 
 
@@ -308,3 +311,111 @@ class DonationAdmin(admin.ModelAdmin):
     search_fields = ["donor_name", "email", "reference"]
     readonly_fields = ["reference", "created_at"]
     ordering = ["-created_at"]
+
+
+@admin.register(SellerProfile)
+class SellerProfileAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "user",
+        "business_name",
+        "phone_number",
+        "location",
+        "verification_status",
+        "created_at",
+    )
+
+    list_filter = ("verification_status",)
+
+    search_fields = (
+        "user__username",
+        "user__email",
+        "business_name",
+        "phone_number",
+        "location",
+    )
+
+    readonly_fields = ("created_at", "updated_at")
+
+@admin.register(MarketplaceListing)
+class MarketplaceListingAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'title',
+        'seller',
+        'category',
+        'price',
+        'quantity_available',
+        'unit',
+        'status',
+        'created_at',
+    )
+
+    list_filter = (
+        'status',
+        'category',
+        'unit',
+        'created_at',
+    )
+
+    search_fields = (
+        'title',
+        'description',
+        'seller__business_name',
+        'seller__user__username',
+        'location',
+    )
+
+    readonly_fields = (
+        'created_at',
+        'updated_at',
+    )
+
+    list_editable = ('status',)
+
+    ordering = ('-created_at',)
+
+@admin.register(ProductEnquiry)
+class ProductEnquiryAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'buyer_name',
+        'listing',
+        'buyer_email',
+        'buyer_phone',
+        'status',
+        'created_at',
+    )
+
+    list_filter = (
+        'status',
+        'created_at',
+    )
+
+    search_fields = (
+        'buyer_name',
+        'buyer_email',
+        'buyer_phone',
+        'listing__title',
+    )
+
+    readonly_fields = (
+        'listing',
+        'buyer',
+        'buyer_name',
+        'buyer_email',
+        'buyer_phone',
+        'message',
+        'created_at',
+        'updated_at',
+    )
+
+    list_editable = ('status',)
+
+    ordering = ('-created_at',)
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

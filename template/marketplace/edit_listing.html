@@ -1,0 +1,146 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Edit Product Listing | FemAgro{% endblock %}
+{% block content %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+    .edit-listing-page {
+        max-width: 850px;
+        margin: 45px auto;
+        padding: 30px;
+        border: 1px solid #e4ece5;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 8px 25px rgba(20, 60, 35, 0.06);
+    }
+
+    .edit-listing-page h2 {
+        color: #176b3a;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .edit-listing-page .intro {
+        color: #718078;
+        margin-bottom: 25px;
+    }
+
+    .edit-listing-page label {
+        display: block;
+        margin-bottom: 7px;
+        color: #304b38;
+        font-weight: 600;
+    }
+
+    .edit-listing-page input,
+    .edit-listing-page select,
+    .edit-listing-page textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccd8cf;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .edit-listing-page input:focus,
+    .edit-listing-page select:focus,
+    .edit-listing-page textarea:focus {
+        border-color: #176b3a;
+        outline: 3px solid rgba(23, 107, 58, 0.12);
+    }
+
+    .edit-listing-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .edit-listing-save,
+    .edit-listing-cancel {
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 650;
+        text-decoration: none;
+    }
+
+    .edit-listing-save {
+        border: none;
+        background: #176b3a;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .edit-listing-save:hover {
+        background: #12552e;
+    }
+
+    .edit-listing-cancel {
+        border: 1px solid #ccd8cf;
+        color: #435348;
+    }
+
+    @media (max-width: 600px) {
+        .edit-listing-page {
+            margin: 20px 12px;
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+<div class="edit-listing-page">
+
+    <h2>Edit Product Listing</h2>
+
+    <p class="intro">
+        Update your product information. Your changes will be reviewed
+        by the FemAgro administration team before publication.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% for field in form %}
+            <div class="mb-3">
+
+                <label for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small class="text-muted">
+                        {{ field.help_text }}
+                    </small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endfor %}
+
+        <div class="edit-listing-actions">
+
+            <button type="submit" class="edit-listing-save">
+                Save Changes
+            </button>
+
+            <a href="{% url 'seller_dashboard' %}"
+               class="edit-listing-cancel">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

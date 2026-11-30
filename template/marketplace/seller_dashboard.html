@@ -1,0 +1,1431 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Seller Dashboard | FemAgro{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+    .dashboard {
+        max-width: 1200px;
+        margin: 35px auto;
+        padding: 20px;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .dashboard-header h1 {
+        color: #218838;
+        margin: 0 0 8px;
+    }
+
+    .dashboard-header p {
+        color: #666;
+        margin: 0;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: capitalize;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-verified {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-inactive {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+
+    .status-active {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .dashboard-profile {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        margin-bottom: 25px;
+    }
+
+    .dashboard-profile h2 {
+        color: #333;
+        margin-top: 0;
+    }
+
+    .dashboard-profile p {
+        color: #555;
+        line-height: 1.7;
+    }
+
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    position: relative;
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e8eee8;
+    border-left: 5px solid #218838;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.09);
+}
+
+.stat-card i {
+    color: #218838;
+    font-size: 26px;
+    margin-bottom: 14px;
+}
+
+.stat-card h3 {
+    font-size: 30px;
+    font-weight: 750;
+    margin: 5px 0;
+    color: #203b29;
+}
+
+.stat-card p {
+    color: #718078;
+    font-size: 14px;
+    font-weight: 500;
+    margin: 0;
+}
+
+@media (max-width: 550px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 17px;
+    }
+
+    .stat-card h3 {
+        font-size: 24px;
+    }
+
+    .stat-card i {
+        font-size: 22px;
+    }
+}
+
+    .listings-section {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+        overflow-x: auto;
+    }
+
+    .listings-section h2 {
+        color: #333;
+        margin-top: 0;
+    }
+
+    .listings-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+    }
+
+    .listings-table th,
+    .listings-table td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    .listings-table th {
+        background: #f7f9f7;
+        color: #444;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px;
+        color: #777;
+    }
+
+    .empty-state i {
+        font-size: 40px;
+        color: #218838;
+        margin-bottom: 15px;
+    }
+
+/* FemAgro Seller Enquiry Inbox */
+
+.seller-enquiry-section {
+    margin-top: 55px;
+    padding: 30px;
+    border-radius: 18px;
+    background: #f5f8f5;
+}
+
+.enquiry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.enquiry-header h3 {
+    color: #174b2b;
+    font-size: 27px;
+    font-weight: 750;
+    margin-bottom: 7px;
+}
+
+.enquiry-header p {
+    color: #718078;
+    margin: 0;
+}
+
+.enquiry-new-count {
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: #e0f2e5;
+    color: #176b3a;
+    font-weight: 700;
+}
+
+.enquiry-stat-card {
+    height: 100%;
+    padding: 22px;
+    border: 1px solid #e5ede7;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(25, 60, 35, 0.04);
+    transition: transform 0.2s ease;
+}
+
+.enquiry-stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.enquiry-stat-card h6 {
+    color: #718078;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.enquiry-stat-card h3 {
+    color: #174b2b;
+    font-size: 30px;
+    font-weight: 750;
+    margin: 0;
+}
+
+
+/* Enquiry analytics progress bars */
+.enquiry-progress {
+    height: 9px;
+    width: 100%;
+    background: #edf1ee;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+.enquiry-progress-bar {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.enquiry-progress-bar.new {
+    background: #e5a52e;
+}
+
+.enquiry-progress-bar.responded {
+    background: #27834b;
+}
+
+.enquiry-progress-bar.closed {
+    background: #64748b;
+}
+
+.enquiry-percentage {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 9px;
+    font-size: 12px;
+    color: #718078;
+    font-weight: 600;
+}
+
+
+.enquiry-card {
+    padding: 24px;
+    margin-bottom: 18px;
+    border: 1px solid #e5ede7;
+    border-left: 5px solid #27834b;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(25, 60, 35, 0.05);
+}
+
+.enquiry-card h5 {
+    color: #174b2b;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.enquiry-date {
+    color: #89958d;
+    font-size: 13px;
+}
+
+.enquiry-status {
+    display: inline-block;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.enquiry-status-new {
+    background: #fff3d6;
+    color: #8a5b00;
+}
+
+.enquiry-status-responded {
+    background: #e0f2e5;
+    color: #176b3a;
+}
+
+.enquiry-status-closed {
+    background: #edf0f2;
+    color: #56616a;
+}
+
+.enquiry-details {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #edf1ed;
+}
+
+.enquiry-details p {
+    margin-bottom: 12px;
+    color: #536159;
+    overflow-wrap: anywhere;
+}
+
+.enquiry-details strong {
+    color: #243c2c;
+}
+
+.enquiry-message {
+    padding: 15px;
+    border-radius: 10px;
+    background: #f6f9f6;
+    color: #48574d;
+    line-height: 1.7;
+}
+
+.enquiry-contact-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 11px 17px;
+    border-radius: 8px;
+    background: #168b50;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.enquiry-contact-btn:hover {
+    background: #106d3d;
+    color: #fff;
+}
+
+.enquiry-empty {
+    padding: 35px 20px;
+    border: 1px dashed #b8cbbd;
+    border-radius: 14px;
+    background: #fff;
+    color: #718078;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .seller-enquiry-section {
+        padding: 17px;
+        margin-top: 35px;
+    }
+
+    .enquiry-card {
+        padding: 17px;
+    }
+
+    .enquiry-header h3 {
+        font-size: 22px;
+    }
+}
+
+    @media(max-width: 600px) {
+        .dashboard-header h1 {
+            font-size: 25px;
+        }
+
+        .dashboard-profile,
+        .listings-section {
+            padding: 18px;
+        }
+    }
+
+    .add-product-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #176b50;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-weight: 600;
+    margin: 15px 0;
+    transition: background 0.2s ease;
+}
+
+.add-product-btn:hover {
+    background: #10543e;
+    color: #fff;
+}
+
+
+.enquiry-status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.enquiry-status-actions form {
+    margin: 0;
+}
+
+.enquiry-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.enquiry-action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.enquiry-action-responded {
+    background: #176b3a;
+    color: #fff;
+}
+
+.enquiry-action-responded:hover {
+    background: #12552e;
+}
+
+.enquiry-action-closed {
+    border-color: #cbd5ce;
+    background: #fff;
+    color: #59665d;
+}
+
+.enquiry-action-closed:hover {
+    background: #edf1ee;
+}
+
+.enquiry-action-reopen {
+    background: #eaf4ed;
+    color: #176b3a;
+}
+
+.enquiry-action-reopen:hover {
+    background: #d8ebde;
+}
+
+.enquiry-action-btn:focus-visible {
+    outline: 3px solid #f0b429;
+    outline-offset: 3px;
+}
+
+
+
+/* Seller listing action buttons */
+.listing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 220px;
+}
+
+.listing-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 13px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.listing-action-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.94);
+}
+
+.listing-action-btn.edit {
+    background: #e8f5e9;
+    color: #26743b;
+}
+
+.listing-action-btn.sold {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.listing-action-btn.deactivate {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.listing-action-btn.reactivate {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.listing-action-btn i {
+    font-size: 13px;
+}
+
+.listings-table td {
+    vertical-align: middle;
+}
+
+@media (max-width: 768px) {
+    .listing-actions {
+        min-width: 180px;
+    }
+
+    .listing-action-btn {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+}
+
+
+
+.listing-filter-panel {
+    background: #f8faf8;
+    border: 1px solid #e1e9e1;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.listing-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.listing-filter-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #344b38;
+}
+
+.listing-filter-form input,
+.listing-filter-form select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #d5ded5;
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+    outline: none;
+}
+
+.listing-filter-form input:focus,
+.listing-filter-form select:focus {
+    border-color: #27833d;
+    box-shadow: 0 0 0 3px rgba(39, 131, 61, 0.1);
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.filter-btn,
+.filter-reset-btn {
+    min-height: 43px;
+    padding: 10px 15px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.filter-btn {
+    background: #27833d;
+    color: white;
+    border: none;
+}
+
+.filter-reset-btn {
+    background: #e9ecef;
+    color: #495057;
+}
+
+.filter-results {
+    margin: 15px 0 0;
+    color: #647267;
+    font-size: 13px;
+}
+
+@media (max-width: 900px) {
+    .listing-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .listing-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-buttons {
+        width: 100%;
+    }
+
+    .filter-btn,
+    .filter-reset-btn {
+        flex: 1;
+    }
+}
+
+
+
+.listing-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding: 16px 0;
+    border-top: 1px solid #e5eae5;
+}
+
+.pagination-info {
+    color: #647267;
+    font-size: 13px;
+}
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pagination-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border-radius: 7px;
+    background: #27833d;
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.pagination-btn:hover {
+    background: #1e6630;
+}
+
+.pagination-btn.disabled {
+    background: #e9ecef;
+    color: #9aa39c;
+    cursor: not-allowed;
+}
+
+.pagination-current {
+    font-size: 13px;
+    font-weight: 600;
+    color: #344b38;
+    white-space: nowrap;
+}
+
+@media (max-width: 550px) {
+    .listing-pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pagination-controls {
+        justify-content: space-between;
+    }
+}
+
+
+.enquiry-chart-card {
+    background: #fff;
+    border: 1px solid #e5ede7;
+    border-radius: 15px;
+    padding: 24px;
+    margin: 24px 0;
+    box-shadow: 0 4px 15px rgba(25, 60, 35, 0.04);
+}
+
+.enquiry-chart-heading h3 {
+    margin: 0 0 6px;
+    color: #174b2b;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.enquiry-chart-heading p {
+    margin: 0;
+    color: #718078;
+    font-size: 14px;
+}
+
+.enquiry-chart-container {
+    position: relative;
+    height: 300px;
+    margin-top: 20px;
+}
+
+@media (max-width: 576px) {
+    .enquiry-chart-card {
+        padding: 16px;
+    }
+
+    .enquiry-chart-container {
+        height: 250px;
+    }
+}
+
+.enquiry-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.enquiry-export-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: #27834b;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.2s ease;
+}
+
+.enquiry-export-btn:hover {
+    background: #176b3a;
+    color: #ffffff;
+}
+
+@media (max-width: 576px) {
+    .enquiry-header-actions {
+        width: 100%;
+    }
+
+    .enquiry-export-btn {
+        flex: 1;
+    }
+}
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+
+    <div class="dashboard-header">
+        <div>
+            <h1><i class="fas fa-store"></i> Seller Dashboard</h1>
+            <p>Manage your agricultural business on FemAgro.</p>
+        </div>
+    </div>
+
+    <a href="{% url 'create_marketplace_listing' %}" class="add-product-btn">
+        <i class="fas fa-plus"></i>
+        Add New Product
+    </a>
+
+    <div class="dashboard-profile">
+        <h2>{{ seller.business_name }}</h2>
+
+        <p>
+            <strong>Seller:</strong> {{ seller.user.username }}
+        </p>
+
+        <p>
+            <strong>Phone:</strong> {{ seller.phone_number }}
+        </p>
+
+        <p>
+            <strong>Location:</strong> {{ seller.location }}
+        </p>
+
+        <p>
+            <strong>Verification:</strong>
+            <span class="status status-{{ seller.verification_status }}">
+                {{ seller.get_verification_status_display }}
+            </span>
+        </p>
+
+        {% if seller.farm_description %}
+            <p>{{ seller.farm_description }}</p>
+        {% endif %}
+
+        {% if seller.verification_status == 'pending' %}
+            <p>
+                Your seller application is awaiting administrator review.
+                You will be able to publish products after verification.
+            </p>
+        {% elif seller.verification_status == 'rejected' %}
+            <p>
+                Your application was not approved. Please contact the
+                administration team for further information.
+            </p>
+        {% endif %}
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <i class="fas fa-box"></i>
+            <h3>{{ total_listings }}</h3>
+            <p>Total Products</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-check-circle"></i>
+            <h3>{{ active_listings }}</h3>
+            <p>Active Products</p>
+        </div>
+
+        <div class="stat-card">
+            <i class="fas fa-clock"></i>
+            <h3>{{ pending_listings }}</h3>
+            <p>Pending Products</p>
+        </div>
+
+
+        <!-- Sold Products -->
+        <div class="stat-card">
+            <i class="fas fa-check-double"></i>
+            <h3>{{ sold_listings }}</h3>
+            <p>Sold Products</p>
+        </div>
+
+        <!-- Inactive Products -->
+        <div class="stat-card">
+            <i class="fas fa-eye-slash"></i>
+            <h3>{{ inactive_listings }}</h3>
+            <p>Inactive Products</p>
+        </div>
+
+
+        <div class="stat-card">
+            <i class="fas fa-envelope"></i>
+            <h3>{{ total_enquiries }}</h3>
+            <p>Buyer Enquiries</p>
+        </div>
+
+    </div>
+
+    <div class="listings-section">
+        <h2>My Product Listings</h2>
+
+
+        <!-- Product Search and Filters -->
+        <div class="listing-filter-panel">
+
+            <form method="GET" class="listing-filter-form">
+
+                <div class="filter-search">
+                    <label for="listing-search">Search Products</label>
+                    <input
+                        type="text"
+                        id="listing-search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search by product name..."
+                    >
+                </div>
+
+                <div class="filter-group">
+                    <label for="category-filter">Category</label>
+                    <select name="category" id="category-filter">
+                        <option value="">All Categories</option>
+
+                        {% for category in categories %}
+                            <option
+                                value="{{ category.id }}"
+                                {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}
+                            >
+                                {{ category.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status-filter">Listing Status</label>
+                    <select name="status" id="status-filter">
+                        <option value="">All Statuses</option>
+                        <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>Rejected</option>
+                        <option value="sold" {% if selected_status == 'sold' %}selected{% endif %}>Sold</option>
+                        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <div class="filter-buttons">
+                    <button type="submit" class="filter-btn">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+
+                    <a href="{% url 'seller_dashboard' %}" class="filter-reset-btn">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                </div>
+
+            </form>
+
+            <p class="filter-results">
+                Showing {{ listings|length }} matching product{{ listings|length|pluralize }}.
+            </p>
+
+        </div>
+
+
+        {% if listings %}
+            <table class="listings-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for listing in listings %}
+                        <tr>
+                            <td>{{ listing.title }}</td>
+                            <td>{{ listing.category.name }}</td>
+                            <td>₦{{ listing.price|floatformat:2 }}</td>
+                            <td>{{ listing.quantity_available }} {{ listing.get_unit_display }}</td>
+                            <td>
+                                <span class="status status-{{ listing.status }}">
+                                    {{ listing.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="listing-actions">
+
+                                    <a href="{% url 'edit_marketplace_listing' listing.id %}"
+                                    class="listing-action-btn edit">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+
+                                    {% if listing.status == 'active' %}
+
+                                        <form method="POST"
+                                            action="{% url 'update_seller_listing_status' listing.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="sold">
+
+                                            <button type="submit"
+                                                    class="listing-action-btn sold"
+                                                    onclick="return confirm('Mark this product as sold?');">
+                                                <i class="fas fa-check-circle"></i> Mark as Sold
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                            action="{% url 'update_seller_listing_status' listing.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="inactive">
+
+                                            <button type="submit"
+                                                    class="listing-action-btn deactivate"
+                                                    onclick="return confirm('Deactivate this listing?');">
+                                                <i class="fas fa-eye-slash"></i> Deactivate
+                                            </button>
+                                        </form>
+
+                                    {% elif listing.status == 'inactive' %}
+
+                                        <form method="POST"
+                                            action="{% url 'update_seller_listing_status' listing.id %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="status" value="active">
+
+                                            <button type="submit"
+                                                    class="listing-action-btn reactivate"
+                                                    onclick="return confirm('Reactivate this listing?');">
+                                                <i class="fas fa-rotate"></i> Reactivate
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Product Pagination -->
+            {% if page_obj.paginator.num_pages > 1 %}
+            <div class="listing-pagination">
+
+                <div class="pagination-info">
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                    of {{ page_obj.paginator.count }} products
+                </div>
+
+                <div class="pagination-controls">
+
+                    {% if page_obj.has_previous %}
+                        <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page={{ page_obj.previous_page_number }}"
+                        class="pagination-btn">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    {% else %}
+                        <span class="pagination-btn disabled">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </span>
+                    {% endif %}
+
+                    <span class="pagination-current">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if selected_category %}category={{ selected_category }}&{% endif %}{% if selected_status %}status={{ selected_status }}&{% endif %}page={{ page_obj.next_page_number }}"
+                        class="pagination-btn">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    {% else %}
+                        <span class="pagination-btn disabled">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </span>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No Products Listed Yet</h3>
+                <p>Your product listings will appear here.</p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</section>
+
+    <!-- Seller Enquiry Inbox -->
+    <section class="seller-enquiry-section">
+
+        <div class="enquiry-header">
+            <div>
+                <h3>Buyer Enquiries</h3>
+                <p class="text-muted">
+                    Messages from buyers interested in your products.
+                </p>
+            </div>
+
+            <div class="enquiry-header-actions">
+
+                <a href="{% url 'export_seller_enquiries' %}"
+                   class="enquiry-export-btn">
+                    <i class="fas fa-file-csv"></i>
+                    Export Enquiries
+                </a>
+
+                <span class="enquiry-new-count">
+                    {{ new_enquiries }} New
+                </span>
+
+            </div>
+        </div>
+
+
+    <!-- Enquiry statistics -->
+    <div class="row g-3 mb-4">
+
+        <!-- Total Enquiries -->
+        <div class="col-md-3 col-sm-6">
+            <div class="enquiry-stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Enquiries</h6>
+                    <h3>{{ total_enquiries }}</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Enquiries -->
+        <div class="col-md-3 col-sm-6">
+            <div class="enquiry-stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">New Enquiries</h6>
+                    <h3>{{ new_enquiries }}</h3>
+                    <div class="enquiry-progress">
+                        <div class="enquiry-progress-bar new"
+                             style="width: {{ new_enquiries_percentage }}%;">
+                        </div>
+                    </div>
+
+                    <div class="enquiry-percentage">
+                        <span>New enquiries</span>
+                        <span>{{ new_enquiries_percentage }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Responded Enquiries -->
+        <div class="col-md-3 col-sm-6">
+            <div class="enquiry-stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Responded</h6>
+                    <h3>{{ responded_enquiries }}</h3>
+                    <div class="enquiry-progress">
+                        <div class="enquiry-progress-bar responded"
+                             style="width: {{ responded_enquiries_percentage }}%;">
+                        </div>
+                    </div>
+
+                    <div class="enquiry-percentage">
+                        <span>Responded enquiries</span>
+                        <span>{{ responded_enquiries_percentage }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Closed Enquiries -->
+        <div class="col-md-3 col-sm-6">
+            <div class="enquiry-stat-card">
+                <div class="card-body">
+                    <h6 class="text-muted">Closed</h6>
+                    <h3>{{ closed_enquiries }}</h3>
+                    <div class="enquiry-progress">
+                        <div class="enquiry-progress-bar closed"
+                             style="width: {{ closed_enquiries_percentage|default:0 }}%;">
+                        </div>
+                    </div>
+
+                    <div class="enquiry-percentage">
+                        <span>Closed enquiries</span>
+                        <span>{{ closed_enquiries_percentage }}%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+<!-- Monthly enquiry trend -->
+<div class="enquiry-chart-card">
+    <div class="enquiry-chart-heading">
+        <h3>Monthly Buyer Enquiries</h3>
+        <p>Enquiries received over the last six months</p>
+    </div>
+
+    <div class="enquiry-chart-container">
+        <canvas id="monthlyEnquiryChart"
+                aria-label="Monthly buyer enquiry trend"
+                role="img"></canvas>
+    </div>
+</div>
+
+
+
+    <!-- Enquiry list -->
+    {% if enquiries %}
+
+        {% for enquiry in enquiries %}
+
+            <div class="enquiry-card">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                        <div>
+                            <h5>{{ enquiry.listing.title }}</h5>
+
+                            <p class="enquiry-date">
+                                Received:
+                                {{ enquiry.created_at|date:"M d, Y - h:i A" }}
+                            </p>
+                        </div>
+
+                        <div>
+                            {% if enquiry.status == 'new' %}
+                                <span class="enquiry-status enquiry-status-new">
+                                    New
+                                </span>
+                            {% elif enquiry.status == 'responded' %}
+                                <span class="enquiry-status enquiry-status-responded">
+                                    Responded
+                                </span>
+                            {% else %}
+                                <span class="enquiry-status enquiry-status-closed">
+                                    Closed
+                                </span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="row enquiry-details">
+
+                        <div class="col-md-6">
+                            <p>
+                                <strong>Buyer:</strong>
+                                {{ enquiry.buyer_name }}
+                            </p>
+
+                            <p>
+                                <strong>Email:</strong>
+                                <a href="mailto:{{ enquiry.buyer_email }}">
+                                    {{ enquiry.buyer_email }}
+                                </a>
+                            </p>
+
+                            <p>
+                                <strong>Phone:</strong>
+                                <a href="tel:{{ enquiry.buyer_phone }}">
+                                    {{ enquiry.buyer_phone }}
+                                </a>
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <strong>Message:</strong>
+                            <p>{{ enquiry.message|linebreaksbr }}</p>
+                        </div>
+
+                    </div>
+
+                    <a
+                        href="https://wa.me/{{ enquiry.buyer_phone }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="enquiry-contact-btn"
+                    >
+                        Contact Buyer on WhatsApp
+                    </a>
+
+                    <div class="enquiry-status-actions">
+
+                        {% if enquiry.status == 'new' %}
+                            <form method="POST"
+                                action="{% url 'update_enquiry_status' enquiry.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="responded">
+                                <button type="submit" class="enquiry-action-btn enquiry-action-responded">
+                                    Mark as Responded
+                                </button>
+                            </form>
+                        {% endif %}
+
+                        {% if enquiry.status != 'closed' %}
+                            <form method="POST"
+                                action="{% url 'update_enquiry_status' enquiry.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="closed">
+                                <button type="submit" class="enquiry-action-btn enquiry-action-closed">
+                                    Close Enquiry
+                                </button>
+                            </form>
+                        {% else %}
+                            <form method="POST"
+                                action="{% url 'update_enquiry_status' enquiry.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="new">
+                                <button type="submit" class="enquiry-action-btn enquiry-action-reopen">
+                                    Reopen Enquiry
+                                </button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="enquiry-empty">
+            You have not received any buyer enquiries yet.
+            New enquiries will appear here.
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+{{ chart_labels|json_script:"monthly-enquiry-labels" }}
+{{ chart_values|json_script:"monthly-enquiry-values" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const enquiryLabels = JSON.parse(
+        document.getElementById('monthly-enquiry-labels').textContent
+    );
+
+    const enquiryValues = JSON.parse(
+        document.getElementById('monthly-enquiry-values').textContent
+    );
+
+    const enquiryCanvas = document.getElementById('monthlyEnquiryChart');
+
+    if (enquiryCanvas) {
+        new Chart(enquiryCanvas, {
+            type: 'bar',
+            data: {
+                labels: enquiryLabels,
+                datasets: [{
+                    label: 'Buyer enquiries',
+                    data: enquiryValues,
+                    backgroundColor: '#27834b',
+                    borderRadius: 6,
+                    maxBarThickness: 48
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        },
+                        title: {
+                            display: true,
+                            text: 'Number of enquiries'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+{% endblock %}

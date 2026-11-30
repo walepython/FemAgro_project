@@ -1,0 +1,402 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Marketplace Management | FemAgro{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+.admin-marketplace {
+    max-width: 1250px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+
+.admin-marketplace-header {
+    background: #0F6E56;
+    color: white;
+    padding: 35px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+}
+
+.admin-marketplace-header h1 {
+    margin: 0 0 10px;
+}
+
+.admin-marketplace-header p {
+    margin: 0;
+}
+
+.admin-marketplace-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    margin-bottom: 35px;
+}
+
+.admin-stat {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border-left: 5px solid #15803d;
+    box-shadow: 0 4px 15px rgba(0,0,0,.06);
+}
+
+.admin-stat h2 {
+    font-size: 2rem;
+    margin: 0 0 8px;
+    color: #14532d;
+}
+
+.admin-stat p {
+    margin: 0;
+    color: #64748b;
+}
+
+.admin-section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.05);
+    overflow-x: auto;
+}
+
+.admin-section h2 {
+    color: #0F6E56;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 15px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-table th {
+    background: #f0fdf4;
+    color: #14532d;
+}
+
+.admin-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.admin-empty {
+    padding: 25px;
+    background: #f8fafc;
+    border-radius: 8px;
+    color: #64748b;
+    text-align: center;
+}
+
+@media(max-width: 600px) {
+    .admin-marketplace-header {
+        padding: 25px 18px;
+    }
+
+    .admin-section {
+        padding: 18px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-marketplace">
+
+    <section class="admin-marketplace-header">
+        <h1>Marketplace Management</h1>
+        <p>
+            Manage seller applications, review agricultural
+            products and monitor active marketplace listings.
+        </p>
+    </section>
+
+    <section class="admin-marketplace-stats">
+
+        <div class="admin-stat">
+            <h2>{{ pending_sellers_count }}</h2>
+            <p>Pending Seller Applications</p>
+        </div>
+
+        <div class="admin-stat">
+            <h2>{{ pending_listings_count }}</h2>
+            <p>Pending Product Listings</p>
+        </div>
+
+        <div class="admin-stat">
+            <h2>{{ active_listings_count }}</h2>
+            <p>Active Product Listings</p>
+        </div>
+
+        <div class="admin-stat">
+            <h2>{{ inactive_listings_count }}</h2>
+            <p>Inactive Product Listings</p>
+        </div>
+
+    </section>
+
+    <!-- Pending Sellers -->
+    <section class="admin-section">
+        <h2>Pending Seller Applications</h2>
+
+        {% if pending_sellers %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Business Name</th>
+                    <th>Phone Number</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for seller in pending_sellers %}
+                <tr>
+                    <td>{{ seller.user.username }}</td>
+                    <td>{{ seller.business_name }}</td>
+                    <td>{{ seller.phone_number }}</td>
+                    <td>{{ seller.location }}</td>
+
+                    <td>
+                        <span class="admin-status">Pending</span>
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                            action="{% url 'approve_seller' seller.id %}"
+                            style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    style="background:#15803d;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                            action="{% url 'reject_seller' seller.id %}"
+                            style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    onclick="return confirm('Are you sure you want to reject this seller?');"
+                                    style="background:#dc2626;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                Reject
+                            </button>
+                        </form>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="admin-empty">
+            No pending seller applications.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Pending Listings -->
+    <section class="admin-section">
+        <h2>Pending Product Listings</h2>
+
+        {% if pending_listings %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Seller</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for listing in pending_listings %}
+                <tr>
+                    <td>{{ listing.title }}</td>
+                    <td>{{ listing.seller.business_name }}</td>
+                    <td>{{ listing.category }}</td>
+                    <td>₦{{ listing.price|floatformat:2 }}</td>
+                    <td>
+                        {{ listing.quantity_available }}
+                        {{ listing.get_unit_display }}
+                    </td>
+                    <td>
+                        <span class="admin-status">Pending</span>
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{% url 'approve_listing' listing.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    style="background:#15803d;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                Approve
+                            </button>
+                        </form>
+
+                        <form method="POST"
+                              action="{% url 'reject_listing' listing.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    onclick="return confirm('Are you sure you want to reject this listing?');"
+                                    style="background:#dc2626;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                Reject
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="admin-empty">
+            No pending product listings.
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Active Listings -->
+    <section class="admin-section">
+        <h2>Active Marketplace Products</h2>
+
+        {% if active_listings %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Seller</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for listing in active_listings %}
+                <tr>
+                    <td>{{ listing.title }}</td>
+                    <td>{{ listing.seller.business_name }}</td>
+                    <td>{{ listing.category }}</td>
+                    <td>₦{{ listing.price|floatformat:2 }}</td>
+                    <td>{{ listing.location }}</td>
+
+                    <td>
+                        <span class="admin-status"
+                            style="background:#dcfce7;color:#166534;">
+                            Active
+                        </span>
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                            action="{% url 'deactivate_listing' listing.id %}"
+                            style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit"
+                                    onclick="return confirm('Deactivate this listing? It will no longer appear in the public marketplace.');"
+                                    style="background:#dc2626;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer;">
+                                Deactivate
+                            </button>
+                        </form>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="admin-empty">
+            No active marketplace products.
+        </div>
+        {% endif %}
+    </section>
+
+
+<!-- Inactive Listings -->
+<section class="admin-section">
+    <h2>Inactive Marketplace Products</h2>
+
+    {% if inactive_listings %}
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Seller</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for listing in inactive_listings %}
+            <tr>
+                <td>{{ listing.title }}</td>
+                <td>{{ listing.seller.business_name }}</td>
+                <td>{{ listing.category }}</td>
+                <td>₦{{ listing.price|floatformat:2 }}</td>
+                <td>{{ listing.location }}</td>
+
+                <td>
+                    <span class="admin-status">
+                        Inactive
+                    </span>
+                </td>
+
+                <td>
+                    <form method="POST"
+                          action="{% url 'reactivate_listing' listing.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                onclick="return confirm('Reactivate this product listing?');"
+                                style="background:#15803d;color:white;padding:8px 12px;border:0;border-radius:5px;cursor:pointer;">
+                            Reactivate
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div class="admin-empty">
+        No inactive marketplace products.
+    </div>
+    {% endif %}
+</section>
+
+
+</div>
+{% endblock %}

@@ -1,0 +1,247 @@
+
+{% extends 'base.html' %}
+
+{% load static %}
+{% block title %}Administration Dashboard | FemAgro{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+.admin-dashboard {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 20px;
+    color: #263b32;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 28px;
+}
+
+.admin-header h1 {
+    margin: 0 0 8px;
+    color: #176b50;
+    font-size: 30px;
+}
+
+.admin-header p {
+    margin: 0;
+    color: #68766f;
+}
+
+.admin-link {
+    display: inline-block;
+    padding: 11px 17px;
+    border-radius: 7px;
+    background: #176b50;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.admin-link:hover {
+    background: #10543e;
+    color: #fff;
+}
+
+.admin-section {
+    margin-top: 30px;
+}
+
+.admin-section h2 {
+    margin-bottom: 15px;
+    font-size: 20px;
+    color: #263b32;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+}
+
+.admin-stat {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e5ece7;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 60, 40, 0.05);
+}
+
+.admin-stat span {
+    display: block;
+    margin-bottom: 10px;
+    color: #68766f;
+    font-size: 14px;
+}
+
+.admin-stat strong {
+    display: block;
+    color: #176b50;
+    font-size: 29px;
+}
+
+.admin-management {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.admin-management a {
+    display: block;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e5ece7;
+    border-radius: 10px;
+    color: #176b50;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.admin-management a:hover {
+    border-color: #176b50;
+    background: #f3faf6;
+}
+
+.admin-management small {
+    display: block;
+    margin-top: 6px;
+    color: #68766f;
+    font-weight: 400;
+}
+
+@media (max-width: 600px) {
+    .admin-dashboard {
+        padding: 14px;
+    }
+
+    .admin-header h1 {
+        font-size: 25px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="admin-dashboard">
+
+    <header class="admin-header">
+        <div>
+            <h1>FemAgro Administration</h1>
+            <p>Monitor platform activity and manage agricultural marketplace content.</p>
+        </div>
+
+        <a class="admin-link" href="/admin/">
+            Open Django Admin
+        </a>
+    </header>
+
+    <section class="admin-section">
+        <h2>Platform Overview</h2>
+
+        <div class="admin-stats">
+            <div class="admin-stat">
+                <span>Total users</span>
+                <strong>{{ total_users }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Seller accounts</span>
+                <strong>{{ total_sellers }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Pending seller applications</span>
+                <strong>{{ pending_sellers }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Verified sellers</span>
+                <strong>{{ verified_sellers }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Total product listings</span>
+                <strong>{{ total_listings }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Listings awaiting approval</span>
+                <strong>{{ pending_listings }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Active listings</span>
+                <strong>{{ active_listings }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>New buyer enquiries</span>
+                <strong>{{ new_enquiries }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Total enquiries</span>
+                <strong>{{ total_enquiries }}</strong>
+            </div>
+
+            <div class="admin-stat">
+                <span>Donation records</span>
+                <strong>{{ total_donations }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="admin-section">
+        <h2>Manage FemAgro</h2>
+
+        <div class="admin-management">
+            <a href="/admin/">
+                Users and permissions
+                <small>Manage accounts, staff access and permissions</small>
+            </a>
+
+            <a href="/admin/">
+                Seller applications
+                <small>Review and verify seller profiles</small>
+            </a>
+
+            <a href="/admin/">
+                Marketplace listings
+                <small>Review, approve or reject submitted products</small>
+            </a>
+
+            <a href="/admin/">
+                Buyer enquiries
+                <small>Review and manage product enquiries</small>
+            </a>
+
+            <a href="/admin/">
+                Categories and agricultural products
+                <small>Manage categories, crop information and images</small>
+            </a>
+
+            <a href="/admin/">
+                Livestock and farming content
+                <small>Manage livestock, guides, technology and farmer tips</small>
+            </a>
+
+            <a href="/admin/">
+                Services and blog posts
+                <small>Manage services, articles and testimonials</small>
+            </a>
+
+            <a href="/admin/">
+                Donations and contact messages
+                <small>Review donation records and messages</small>
+            </a>
+        </div>
+    </section>
+
+</main>
+{% endblock %}

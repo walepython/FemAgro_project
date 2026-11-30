@@ -287,6 +287,12 @@ body{
 
 .values-section{
     padding:100px 0;
+    >.row{
+        display:grid;
+        grid-template-rows:repeat(4,1fr);
+        gap:30px;
+    }
+
 }
 
 .section-header{
@@ -309,18 +315,21 @@ body{
     color:var(--dark);
 }
 
-.value-card{
-    background:white;
-    border:1px solid #e6ece7;
-    border-radius:18px;
-    padding:30px;
-    transition:.3s;
-    height:100%;
+/* Light teal background for FemAgro value cards */
+.value-card {
+    background: #e0f2ef;
+    border: 1px solid #c5e5df;
+    border-radius: 18px;
+    padding: 15px;
+    width: 90%;
+    height: 100%;
+    transition: 0.3s ease;
 }
 
-.value-card:hover{
-    transform:translateY(-8px);
-    box-shadow:0 12px 30px rgba(0,0,0,.08);
+.value-card:hover {
+    background: #d1ebe5;
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(15, 110, 86, 0.12);
 }
 
 .value-icon{
@@ -359,7 +368,7 @@ body{
 .team{
     display:grid;
     grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
-    gap:30px;
+    gap:33px;
 }
 .team-card{
     background:#fff;
@@ -405,7 +414,11 @@ body{
     line-height:1.8;
     font-size:14px;
 }
+
+
+
 /* ================= CTA ================= */
+
 
 .about-cta{
     padding:90px 20px;
@@ -449,18 +462,135 @@ body{
     text-decoration:none;
     font-weight:700;
 }
+/* What Makes FemAgro Different - Desktop layout */
+@media (min-width: 769px) {
+    .values-section .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: stretch;
+    }
 
+    .values-section .row > div {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
 
-/* =============== MOBILE ============== */
+    .value-card {
+        height: 100%;
+
+    }
+}
+
+/* ================= MOBILE RESPONSIVENESS ================= */
 
 @media(max-width:768px){
 
-.about-hero h1{
+/* Hero section */
+.page-hero{
+    padding:80px 20px;
+}
+
+.page-hero h1{
     font-size:38px;
 }
 
+/* History and Mission: vertical column layout */
+.row1,
+.row1-reverse{
+    flex-direction:column;
+    width:100%;
+    margin:35px auto;
+    padding:25px;
+    gap:25px;
+}
+
+.row1 .image,
+.row1-reverse .image,
+.row1 .content,
+.row1-reverse .content{
+    width:100%;
+    flex:none;
+}
+
+.row1 .image img,
+.row1-reverse .image img{
+    width:100%;
+    height:280px;
+}
+
+.row1 .content h2,
+.row1-reverse .content h2{
+    font-size:26px;
+}
+
+.row1 .content h4,
+.row1-reverse .content h4{
+    font-size:16px;
+}
+
+/* Statistics spacing */
+.founder-card{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:18px;
+    padding:22px;
+    margin:30px 0;
+}
+
+.stat-card{
+    padding:25px 12px;
+    min-width:0;
+}
+
+.stat-number{
+    font-size:32px;
+}
+
+.stat-title{
+    font-size:14px;
+}
+
+/* What Makes FemAgro Different */
+.values-section{
+    padding:55px 0;
+}
+
+.section-header{
+    margin-bottom:35px;
+}
+
+.section-header h2{
+    font-size:30px;
+}
+
+.values-section .row{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:16px;
+    margin:0;
+}
+
+.values-section .row > div{
+    width:100%;
+    padding:0;
+}
+
+.value-card{
+    padding:20px 14px;
+    width: 100%;
+}
+
+.value-card h4{
+    font-size:16px;
+}
+
+.value-card p{
+    font-size:13px;
+    line-height:1.7;
+}
+
+/* Story and CTA */
 .story-title,
-.section-header h2,
 .about-cta h2{
     font-size:32px;
 }
@@ -471,6 +601,36 @@ body{
 }
 
 }
+
+/* Smaller mobile screens */
+@media(max-width:480px){
+
+.founder-card{
+    gap:12px;
+    padding:15px;
+}
+
+.stat-number{
+    font-size:27px;
+}
+
+.row1,
+.row1-reverse{
+    padding:20px;
+}
+
+.values-section .row{
+    gap:12px;
+}
+
+.value-card{
+    padding:16px 10px;
+}
+
+}
+
+
+
 </style>
 {% endblock %}
 
@@ -559,40 +719,71 @@ body{
     </div>
 </section>
 
-<!-- Team -->
-<section class="team-section">
+<!-- What Makes FemAgro Different -->
+<section class="values-section">
     <div class="container">
-        <div class="section-head">
-            <h2>OUR LEADERSHIP</h2>
+
+        <div class="section-header">
+            <span>WHY CHOOSE FEMAGRO</span>
+            <h2>What Makes FemAgro Different</h2>
+            <p class="story-text">
+                We combine agricultural knowledge, technology and community
+                support to help farmers make better decisions and grow sustainably.
+            </p>
         </div>
-        <div class="team">
 
-            <div class="team-card">
-                <div class="team-avatar">A</div>
-                <h5>Arthur FemAgro</h5>
-                <span>Founder & CEO</span>
-                <p>Visionary leader with 48 years in sustainable agriculture and farm technology.</p>
+        <div class="row ">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h4>Agricultural Knowledge</h4>
+                    <p>
+                        Access practical farming guides, useful information
+                        and resources to support better agricultural practices.
+                    </p>
+                </div>
             </div>
 
-            <div class="team-card">
-                <div class="team-avatar">S</div>
-                <h5>Sofia Reinholt</h5>
-                <span>Chief Technology Officer</span>
-                <p>Former NASA engineer bringing precision tech to every farm we serve.</p>
+            <div class="col-md-6 col-lg-3">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-laptop-code"></i>
+                    </div>
+                    <h4>Technology-Driven</h4>
+                    <p>
+                        We use digital solutions to make agricultural
+                        information, products and services more accessible.
+                    </p>
+                </div>
             </div>
 
-            <div class="team-card">
-                <div class="team-avatar">M</div>
-                <h5>Marcus Green</h5>
-                <span>Head of Agronomy</span>
-                <p>PhD in soil science with expertise in regenerative farming practices.</p>
+            <div class="col-md-6 col-lg-3">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-people-group"></i>
+                    </div>
+                    <h4>Farmer Support</h4>
+                    <p>
+                        We connect farmers with useful resources, agricultural
+                        services and potential buyers.
+                    </p>
+                </div>
             </div>
 
-            <div class="team-card">
-                <div class="team-avatar">L</div>
-                <h5>Leila Okafor</h5>
-                <span>Director of Partnerships</span>
-                <p>Building bridges between farmers, governments, and technology globally.</p>
+            <div class="col-md-6 col-lg-3">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h4>Sustainable Agriculture</h4>
+                    <p>
+                        We promote responsible farming practices that support
+                        agricultural productivity and environmental care.
+                    </p>
+                </div>
             </div>
 
         </div>

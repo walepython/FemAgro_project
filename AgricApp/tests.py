@@ -263,10 +263,11 @@ class PaystackWebhookTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(self.donation.status, "pending")
 
+    @patch("AgricApp.views.verify_paystack_transaction", return_value=True)
     @patch("AgricApp.views.send_donation_confirmation")
     @patch("AgricApp.views.send_admin_notification")
     def test_valid_webhook_marks_donation_paid(
-        self, mock_admin_email, mock_donor_email
+        self, mock_admin_email, mock_donor_email, mock_verify
     ):
         payload = json.dumps({
             "event": "charge.success",
@@ -293,6 +294,10 @@ class PaystackWebhookTests(TestCase):
 
         self.donation.refresh_from_db()
 
+        mock_verify.assert_called_once_with(
+            self.donation.reference,
+            self.donation
+        )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(self.donation.status, "paid")
         mock_donor_email.assert_called_once()

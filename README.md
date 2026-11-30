@@ -86,7 +86,7 @@ Agric_Farm/
 ├── logs/
 ├── requirements.txt
 ├── manage.py
-├── .env
+├── .env.example
 ├── .gitignore
 ├── README.md
 └── DOCUMENTATION.md
@@ -128,23 +128,33 @@ Activate it:
 python -m pip install -r requirements.txt
 ```
 
+
 ### 5. Configure environment variables
 
 Create a `.env` file in the project root, alongside `manage.py`.
 
-Add the following variables:
+Configure the following variables:
 
 ```env
 SECRET_KEY=your_django_secret_key
-PAYSTACK_PUBLIC_KEY=your_paystack_public_key
-PAYSTACK_SECRET_KEY=your_paystack_secret_key
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Paystack test credentials for development
+PAYSTACK_PUBLIC_KEY=your_paystack_test_public_key
+PAYSTACK_SECRET_KEY=your_paystack_test_secret_key
+
 EMAIL_HOST_USER=your_email_address
 EMAIL_HOST_PASSWORD=your_gmail_app_password
 ```
 
-Replace the example values with your own credentials.
+For local development, use Paystack test credentials.
 
-**Important:** Never commit `.env` or expose your secret keys in public repositories.
+For production, configure your live Paystack credentials privately through your hosting provider's environment-variable settings. Replace the test credentials with the corresponding live credentials only after the production payment flow has been reviewed and approved.
+
+Never commit `.env`, Paystack secret keys, Django secret keys or email passwords to GitHub.
+
+The `PAYSTACK_SECRET_KEY` must remain server-side and must never be exposed in frontend JavaScript or public documentation.
 
 ### 6. Apply database migrations
 
@@ -220,21 +230,48 @@ During development, Django serves these files through the development URL config
 
 For production, configure a suitable static and media file serving solution.
 
+
 ## Payment Integration
 
-FemAgro uses Paystack for donation payments.
+FemAgro uses Paystack to process agricultural project donations.
 
-The integration includes:
+The donation integration includes:
+
 - Transaction initialization.
 - Payment redirection.
-- Payment verification.
+- Transaction verification.
+- Payment callback handling.
 - Paystack webhook processing.
 - Donation status updates.
-- Email notifications.
+- Donor confirmation emails.
+- Administrator notification emails.
 
-The application uses Nigerian Naira (NGN) for its donation transaction verification.
+### Payment verification and security
 
-Before production deployment, ensure callback and manual verification validate the transaction reference, amount and currency, not just the transaction success status.
+Before a donation is marked as paid, the application verifies the transaction with Paystack.
+
+The verification helper checks:
+
+- Successful transaction status.
+- Exact transaction reference.
+- Expected donation amount in kobo.
+- NGN currency.
+
+The callback, manual verification view and webhook use the transaction verification helper.
+
+The webhook also validates the `X-Paystack-Signature` using HMAC SHA512 before processing the event.
+
+Donation updates are protected against duplicate processing using a database transaction and row locking.
+
+### Paystack test and live modes
+
+- Use test credentials during development and testing.
+- Use live credentials only in the approved production environment.
+- Configure credentials through private environment variables.
+- Never commit secret credentials to GitHub.
+- Ensure the production callback and webhook URLs use HTTPS.
+
+The application currently supports one-time donation processing. The monthly donation field does not establish recurring subscription billing.
 
 ## Development Checks
 

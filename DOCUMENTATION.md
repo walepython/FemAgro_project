@@ -486,47 +486,33 @@ The donation workflow is implemented in `AgricApp/views.py`.
 
 The application sends the donation amount in kobo, as required by Paystack's transaction API.
 
-### Payment callback
+#### Payment callback
 
 After payment, Paystack redirects the visitor to the configured callback URL.
 
-The callback requests transaction verification from Paystack.
+The callback uses `verify_paystack_transaction()` to verify the transaction with Paystack before marking the donation as paid. Verification checks the transaction status, exact reference, expected amount in kobo, and NGN currency.
 
-The current callback implementation checks the returned transaction success status before updating the donation record.
+### Manual payment verification
+
+The manual verification endpoint also uses `verify_paystack_transaction()`. A donation is marked as paid only after the transaction passes the required checks.
 
 ### Webhook
 
 The webhook endpoint:
+
 - Accepts POST requests.
-- Reads the `X-Paystack-Signature` header.
-- Computes an HMAC SHA512 signature.
-- Compares the calculated signature with the supplied signature.
+- Reads the `X-Paystack-Signature` header and validates it using HMAC SHA512 and the Paystack secret key.
 - Processes successful charge events.
-- Checks transaction reference, status, amount and NGN currency.
-- Updates the donation status.
-- Sends donor and administrator emails.
+- Uses `verify_paystack_transaction()` to verify the transaction with Paystack, including its status, exact reference, expected amount, and NGN currency.
+- Updates the donation only after successful verification.
 
-### Donation reporting
+Donation updates use database transaction handling and row locking to help prevent duplicate processing. Donor notifications are sent only when the donation is newly marked as paid.
 
-The homepage calculates the total of donations whose status is `paid`.
+### Payment mode and production notes
 
-The configured donation goal is ₦1,000,000.
+Use Paystack test credentials during development. Configure live credentials only in the production hosting environment, and keep them out of source code, documentation, and GitHub. The Paystack secret key must remain server-side.
 
-The progress percentage is capped at 100%.
-
-### Payment security improvement required
-
-The manual verification view and callback should both use the stronger transaction validation logic that checks:
-- Transaction success status.
-- Exact transaction reference.
-- Expected amount.
-- NGN currency.
-
-The existing `verify_paystack_transaction()` helper contains these checks, but the supplied callback and manual verification implementations do not currently call it.
-
-The donation status must only be updated after successful verification of all required transaction details.
-
-Also, the `monthly` field should not be presented as proof of recurring billing until a Paystack subscription or recurring-charge workflow is implemented.
+Production callback and webhook URLs must use HTTPS. The `monthly` field does not establish recurring billing; do not describe donations as recurring until a Paystack subscription or recurring-charge workflow is implemented.
 
 ## 11. Email Configuration
 
@@ -622,7 +608,7 @@ Before deployment:
 2. Configure specific allowed hostnames.
 3. Enforce HTTPS.
 4. Review cookie security settings.
-5. Strengthen transaction callback verification.
+5. Confirm Paystack live-mode configuration and test callback, manual verification, and webhook handling in production.
 6. Use a production-ready cache for rate limiting.
 7. Review forwarded client IP handling behind proxies.
 8. Configure production database and backups.

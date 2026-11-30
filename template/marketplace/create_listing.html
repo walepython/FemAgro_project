@@ -1,0 +1,147 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Add Agricultural Product | FemAgro{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+.listing-page {
+    max-width: 850px;
+    margin: 45px auto;
+    padding: 25px;
+}
+
+.listing-header {
+    margin-bottom: 30px;
+}
+
+.listing-header h1 {
+    color: #176b50;
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+.listing-header p {
+    color: #666;
+}
+
+.listing-card {
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.form-control {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #198754;
+}
+
+.submit-btn {
+    background: #176b50;
+    color: white;
+    padding: 13px 25px;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.submit-btn:hover {
+    background: #10543e;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #176b50;
+    text-decoration: none;
+}
+
+.errorlist {
+    color: #c0392b;
+    font-size: 14px;
+    padding-left: 20px;
+}
+
+@media(max-width: 600px) {
+    .listing-page {
+        padding: 15px;
+    }
+
+    .listing-card {
+        padding: 20px;
+    }
+
+    .listing-header h1 {
+        font-size: 24px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="listing-page">
+
+    <div class="listing-header">
+        <h1>Add an Agricultural Product</h1>
+        <p>Share your agricultural products with potential buyers on FemAgro.</p>
+    </div>
+
+    <div class="listing-card">
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">
+                Submit Product for Approval
+            </button>
+        </form>
+
+        <a href="{% url 'seller_dashboard' %}" class="back-link">
+            &larr; Back to Seller Dashboard
+        </a>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,318 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+    .product-detail-page {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 42px 20px 64px;
+        color: #24352b;
+    }
+
+    .product-detail-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 36px;
+        align-items: start;
+    }
+
+    .product-detail-image-wrap {
+        overflow: hidden;
+        min-height: 320px;
+        border: 1px solid #e3eae5;
+        border-radius: 18px;
+        background: #f4f7f4;
+    }
+
+    .product-detail-image {
+        display: block;
+        width: 100%;
+        height: 440px;
+        object-fit: cover;
+    }
+
+    .product-detail-image-placeholder {
+        display: grid;
+        min-height: 320px;
+        place-items: center;
+        color: #6c7b70;
+    }
+
+    .product-detail-category {
+        display: inline-block;
+        margin-bottom: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #eaf4ed;
+        color: #176b3a;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .product-detail-title {
+        margin: 0 0 14px;
+        color: #183b27;
+        font-size: clamp(1.8rem, 4vw, 2.5rem);
+        line-height: 1.2;
+    }
+
+    .product-detail-price {
+        margin: 0 0 22px;
+        color: #176b3a;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .product-detail-meta {
+        display: grid;
+        gap: 12px;
+        margin: 0 0 24px;
+        padding: 18px;
+        border: 1px solid #e3eae5;
+        border-radius: 12px;
+        background: #fbfcfb;
+    }
+
+    .product-detail-meta p {
+        margin: 0;
+    }
+
+    .product-detail-description {
+        margin-top: 24px;
+        line-height: 1.75;
+    }
+
+    .product-detail-contact {
+        display: inline-flex;
+        margin-top: 8px;
+        padding: 10px 14px;
+        border: 1px solid #176b3a;
+        border-radius: 8px;
+        color: #176b3a;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .product-detail-contact:hover {
+        background: #eaf4ed;
+        color: #12552e;
+    }
+
+    .product-enquiry-panel {
+        max-width: 820px;
+        margin: 42px auto 0;
+        padding: 28px;
+        border: 1px solid #e3eae5;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 10px 28px rgba(25, 55, 35, 0.07);
+    }
+
+    .product-enquiry-panel h2 {
+        margin-top: 0;
+        color: #183b27;
+    }
+
+    .product-enquiry-panel .form-label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 600;
+    }
+
+    .product-enquiry-panel input,
+    .product-enquiry-panel textarea,
+    .product-enquiry-panel select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #ccd8cf;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .product-enquiry-panel input:focus,
+    .product-enquiry-panel textarea:focus,
+    .product-enquiry-panel select:focus {
+        border-color: #176b3a;
+        outline: 3px solid rgba(23, 107, 58, 0.13);
+    }
+
+    .product-enquiry-submit {
+        padding: 12px 20px;
+        border: 0;
+        border-radius: 8px;
+        background: #176b3a;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .product-enquiry-submit:hover {
+        background: #12552e;
+    }
+
+    .farmer-contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.farmer-contact-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 20px;
+    border-radius: 9px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.call-btn {
+    background: #176b3a;
+    color: white;
+}
+
+.call-btn:hover {
+    background: #12552e;
+    color: white;
+}
+
+.whatsapp-btn {
+    background: #168b50;
+    color: white;
+}
+
+.whatsapp-btn:hover {
+    background: #106d3d;
+    color: white;
+}
+
+.farmer-phone-number {
+    margin-top: 12px;
+    color: #647268;
+}
+
+    @media (max-width: 760px) {
+        .product-detail-page {
+            padding: 24px 14px 42px;
+        }
+
+        .product-detail-grid {
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .product-detail-image {
+            height: 300px;
+        }
+
+        .product-enquiry-panel {
+            margin-top: 28px;
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="product-detail-page">
+    <div class="product-detail-grid">
+        <div class="product-detail-image-wrap">
+            {% if listing.image %}
+                <img
+                    src="{{ listing.image.url }}"
+                    alt="{{ listing.title }}"
+                    class="product-detail-image"
+                >
+            {% else %}
+                <div class="product-detail-image-placeholder">
+                    Product image not available
+                </div>
+            {% endif %}
+        </div>
+
+        <section>
+            <span class="product-detail-category">
+                {{ listing.category.name }}
+            </span>
+
+            <h1 class="product-detail-title">{{ listing.title }}</h1>
+
+            <p class="product-detail-price">
+                &#8358;{{ listing.price|floatformat:2 }}
+            </p>
+
+            <div class="product-detail-meta">
+                <p>
+                    <strong>Available:</strong>
+                    {{ listing.quantity_available }} {{ listing.get_unit_display }}
+                </p>
+                <p><strong>Location:</strong> {{ listing.location }}</p>
+                <p><strong>Seller:</strong> {{ listing.seller.business_name }}</p>
+            </div>
+
+            <h2>About this product</h2>
+            <div class="product-detail-description">
+                {{ listing.description|linebreaks }}
+            </div>
+
+            <div class="farmer-contact-actions">
+
+                <a class="farmer-contact-btn call-btn"
+                   href="tel:{{ listing.seller.phone_number }}">
+                    <i class="fas fa-phone"></i>
+                    Call Farmer
+                </a>
+
+                <a class="farmer-contact-btn whatsapp-btn"
+                   href="https://wa.me/{{ listing.seller.phone_number }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <i class="fab fa-whatsapp"></i>
+                    WhatsApp Farmer
+                </a>
+
+            </div>
+
+            <p class="farmer-phone-number">
+                Phone: {{ listing.seller.phone_number }}
+            </p>
+        </section>
+    </div>
+
+    <section class="product-enquiry-panel">
+        <h2>Make an enquiry</h2>
+        <p>
+            Ask the farmer about availability or product details. You and the
+            farmer will arrange payment and delivery directly.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="mb-3">
+                    <label for="{{ field.id_for_label }}" class="form-label">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="product-enquiry-submit">
+                Send Enquiry
+            </button>
+        </form>
+    </section>
+</main>
+{% endblock %}

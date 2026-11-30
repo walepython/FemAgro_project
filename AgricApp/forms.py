@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import ContactMessage
+from .models import ContactMessage, SellerProfile,  MarketplaceListing,ProductEnquiry
 import re
 
 
@@ -184,3 +184,160 @@ class DonationForm(forms.Form):
             )
 
         return amount
+
+
+class SellerProfileForm(forms.ModelForm):
+
+    class Meta:
+        model = SellerProfile
+
+        fields = [
+            'business_name',
+            'phone_number',
+            'location',
+            'farm_description',
+            'profile_image',
+        ]
+
+        widgets = {
+            'business_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter your farm or business name',
+            }),
+
+            'phone_number': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter your phone number',
+            }),
+
+            'location': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Town, State, Country',
+            }),
+
+            'farm_description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Tell buyers about your farm or agricultural business',
+                'rows': 5,
+            }),
+
+            'profile_image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+            }),
+        }
+
+    def clean_phone_number(self):
+        phone = self.cleaned_data['phone_number'].strip()
+
+        if len(phone) < 7:
+            raise forms.ValidationError(
+                'Please enter a valid phone number.'
+            )
+
+        return phone
+
+
+
+class MarketplaceListingForm(forms.ModelForm):
+    class Meta:
+        model = MarketplaceListing
+
+        fields = [
+            'title',
+            'category',
+            'description',
+            'price',
+            'quantity_available',
+            'unit',
+            'location',
+            'image',
+        ]
+
+        widgets = {
+            'title': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter product name',
+            }),
+
+            'category': forms.Select(attrs={
+                'class': 'form-control',
+            }),
+
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Describe your agricultural product',
+                'rows': 5,
+            }),
+
+            'price': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter price',
+                'min': '0.01',
+                'step': '0.01',
+            }),
+
+            'quantity_available': forms.NumberInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Available quantity',
+                'min': '0.001',
+                'step': '0.001',
+            }),
+
+            'unit': forms.Select(attrs={
+                'class': 'form-control',
+            }),
+
+            'location': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Town, State',
+            }),
+
+            'image': forms.ClearableFileInput(attrs={
+                'class': 'form-control',
+                'accept': 'image/*',
+            }),
+        }
+
+class ProductEnquiryForm(forms.ModelForm):
+    class Meta:
+        model = ProductEnquiry
+        fields = [
+            'buyer_name',
+            'buyer_email',
+            'buyer_phone',
+            'message',
+        ]
+
+        widgets = {
+            'buyer_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter your full name',
+            }),
+
+            'buyer_email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter your email address',
+            }),
+
+            'buyer_phone': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Enter your phone number',
+            }),
+
+            'message': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ask the farmer about this product...',
+                'rows': 5,
+            }),
+        }
+
+    def clean_buyer_phone(self):
+        phone = self.cleaned_data['buyer_phone'].strip()
+
+        if len(phone) < 7:
+            raise forms.ValidationError(
+                'Please enter a valid phone number.'
+            )
+
+        return phone

@@ -5,17 +5,17 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib import messages
 from django.views.generic import TemplateView, FormView
-from .models import FarmerTip, Guide, Livestock, ProductImage, Service, Product, Technology, Testimonial, BlogPost,Category, Donation
-from .forms import ContactForm, CustomUserCreationForm, DonationForm
+from .models import FarmerTip, Guide, Livestock, ProductImage, SellerProfile, Service, Product, Technology, Testimonial, BlogPost,Category, Donation,MarketplaceListing,ProductEnquiry,ContactMessage
+from .forms import ContactForm, CustomUserCreationForm, DonationForm, SellerProfileForm, MarketplaceListingForm, ProductEnquiryForm
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Count
+from django.db.models.functions import TruncMonth
+from datetime import date
 from django.conf import settings
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from requests.exceptions import ConnectionError, Timeout, RequestException
-
-from django.conf import settings
 from django.core.mail import send_mail
 from django.core.cache import cache
 import json
@@ -26,6 +26,12 @@ import hashlib
 import hmac
 import logging
 from django.urls import reverse
+from django.contrib.auth.decorators import login_required
+from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import get_user_model
+from django.core.paginator import Paginator
+import csv
+from django.utils.encoding import smart_str
 # Create your views here.
 
 def home(request):
@@ -347,22 +353,36 @@ def technology_detail(request, slug):
         }
     )
 
+
 def login_view(request):
     if request.user.is_authenticated:
         return redirect('home')
+
     if request.method == 'POST':
         form = AuthenticationForm(request, data=request.POST)
+
         if form.is_valid():
-            user = authenticate(username=form.cleaned_data['username'], password=form.cleaned_data['password'])
-            if user:
-                login(request, user)
-                messages.success(request, f'Welcome back, {user.username}!')
-                return redirect( 'home')
+            # AuthenticationForm has already authenticated the user.
+            user = form.get_user()
+
+            login(request, user)
+
+            messages.success(
+                request,
+                f'Welcome back, {user.username}!'
+            )
+            if user.is_staff:
+                return redirect('custom_admin_dashboard')
+
+            return redirect('home')
+
         else:
             messages.error(request, 'Invalid username or password.')
     else:
         form = AuthenticationForm()
+
     return render(request, 'login.html', {'form': form})
+
 
 
 def signup_view(request):
@@ -386,6 +406,781 @@ def logout_view(request):
     return redirect('home')
 
 logger = logging.getLogger(__name__)
+
+
+@login_required
+def seller_register(request):
+
+    # Check whether this user already has a seller profile
+    if SellerProfile.objects.filter(user=request.user).exists():
+        messages.info(
+            request,
+            'You already have a seller profile.'
+        )
+        return redirect('seller_dashboard')
+
+    if request.method == 'POST':
+        form = SellerProfileForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+            seller = form.save(commit=False)
+
+            seller.user = request.user
+            seller.verification_status = 'pending'
+
+            seller.save()
+
+            messages.success(
+                request,
+                'Your seller application was submitted successfully. '
+                'Please wait for verification.'
+            )
+
+            return redirect('seller_dashboard')
+
+    else:
+        form = SellerProfileForm()
+
+    return render(
+        request,
+        'marketplace/seller_register.html',
+        {'form': form}
+    )
+
+
+
+@login_required
+def seller_dashboard(request):
+    seller = get_object_or_404(
+        SellerProfile,
+        user=request.user
+    )
+
+    # All seller listings
+    all_listings = seller.listings.all()
+
+    # Filterable listings for the table
+    listings = all_listings.select_related('category')
+
+    # Read search and filter values
+    search_query = request.GET.get('q', '').strip()
+    category_id = request.GET.get('category', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    # Search by product title
+    if search_query:
+        listings = listings.filter(
+            title__icontains=search_query
+        )
+
+    # Filter by category
+    if category_id.isdigit():
+        listings = listings.filter(
+            category_id=int(category_id)
+        )
+
+    # Only allow recognised statuses
+    allowed_statuses = {
+        'pending',
+        'active',
+        'rejected',
+        'sold',
+        'inactive'
+    }
+
+    if status_filter in allowed_statuses:
+        listings = listings.filter(
+            status=status_filter
+        )
+
+    # Dashboard statistics use all listings,
+    # not just the filtered results.
+    total_listings = all_listings.count()
+    active_listings = all_listings.filter(status='active').count()
+    pending_listings = all_listings.filter(status='pending').count()
+    sold_listings = all_listings.filter(status='sold').count()
+    inactive_listings = all_listings.filter(status='inactive').count()
+
+
+    # Paginate filtered listings
+    paginator = Paginator(listings, 10)
+
+    page_number = request.GET.get('page')
+
+    page_obj = paginator.get_page(page_number)
+
+    # Only the current page's listings go to the template
+    listings = page_obj.object_list
+
+
+    # Seller enquiries
+    enquiries = ProductEnquiry.objects.filter(
+        listing__seller=seller
+    ).select_related(
+        'listing',
+        'buyer'
+    ).order_by('-created_at')
+
+
+    total_enquiries = enquiries.count()
+
+    new_enquiries = enquiries.filter(status='new').count()
+    responded_enquiries = enquiries.filter(status='responded').count()
+    closed_enquiries = enquiries.filter(status='closed').count()
+
+    # Calculate enquiry percentages safely
+    if total_enquiries > 0:
+        new_enquiries_percentage = round(
+            (new_enquiries / total_enquiries) * 100, 1
+        )
+
+        responded_enquiries_percentage = round(
+            (responded_enquiries / total_enquiries) * 100, 1
+        )
+
+        closed_enquiries_percentage = round(
+            (closed_enquiries / total_enquiries) * 100, 1
+        )
+    else:
+        new_enquiries_percentage = 0
+        responded_enquiries_percentage = 0
+        closed_enquiries_percentage = 0
+
+        # Monthly enquiries for the last six calendar months
+    current_month = timezone.localdate().replace(day=1)
+    chart_months = []
+
+    for offset in range(5, -1, -1):
+        month_index = current_month.year * 12 + current_month.month - 1 - offset
+        year, month_number = divmod(month_index, 12)
+        month_number += 1
+
+        month_date = date(year, month_number, 1)
+
+        chart_months.append({
+            'key': month_date.strftime('%Y-%m'),
+            'label': month_date.strftime('%b %Y'),
+        })
+
+    first_month = date(
+        int(chart_months[0]['key'][:4]),
+        int(chart_months[0]['key'][5:]),
+        1,
+    )
+
+    monthly_enquiry_rows = (
+        enquiries
+        .filter(created_at__date__gte=first_month)
+        .annotate(month=TruncMonth('created_at'))
+        .values('month')
+        .annotate(total=Count('id'))
+        .order_by('month')
+    )
+
+    monthly_enquiry_counts = {
+        row['month'].strftime('%Y-%m'): row['total']
+        for row in monthly_enquiry_rows
+    }
+
+    chart_labels = [month['label'] for month in chart_months]
+    chart_values = [
+        monthly_enquiry_counts.get(month['key'], 0)
+        for month in chart_months
+    ]
+
+    context = {
+        'seller': seller,
+        'listings': listings,
+        'categories': Category.objects.all().order_by('name'),
+
+        'search_query': search_query,
+        'selected_category': category_id,
+        'selected_status': status_filter,
+
+        'total_listings': total_listings,
+        'active_listings': active_listings,
+        'pending_listings': pending_listings,
+        'sold_listings': sold_listings,
+        'inactive_listings': inactive_listings,
+
+        'total_enquiries': total_enquiries,
+        'enquiries': enquiries,
+        'new_enquiries': new_enquiries,
+        'responded_enquiries': responded_enquiries,
+        'closed_enquiries': closed_enquiries,
+        'page_obj': page_obj,
+        'new_enquiries_percentage': new_enquiries_percentage,
+        'responded_enquiries_percentage': responded_enquiries_percentage,
+        'closed_enquiries_percentage': closed_enquiries_percentage,
+        'chart_labels': chart_labels,
+        'chart_values': chart_values,
+    }
+
+    return render(
+        request,
+        'marketplace/seller_dashboard.html',
+        context
+    )
+
+@login_required
+def update_enquiry_status(request, enquiry_id):
+    if request.method != 'POST':
+        return redirect('seller_dashboard')
+
+    seller = get_object_or_404(
+        SellerProfile,
+        user=request.user
+    )
+
+    # Only allow this seller to update enquiries for their own listings
+    enquiry = get_object_or_404(
+        ProductEnquiry,
+        id=enquiry_id,
+        listing__seller=seller
+    )
+
+    allowed_statuses = {'responded', 'closed', 'new'}
+    new_status = request.POST.get('status', '').strip()
+
+    if new_status not in allowed_statuses:
+        messages.error(request, 'Invalid enquiry status.')
+        return redirect('seller_dashboard')
+
+    enquiry.status = new_status
+    enquiry.save(update_fields=['status', 'updated_at'])
+
+    messages.success(request, 'Enquiry status updated.')
+    return redirect('seller_dashboard')
+
+
+@login_required
+def export_seller_enquiries(request):
+    # Get the logged-in seller's profile
+    seller = get_object_or_404(
+        SellerProfile,
+        user=request.user
+    )
+
+    # Retrieve only enquiries belonging to this seller
+    enquiries = ProductEnquiry.objects.filter(
+        listing__seller=seller
+    ).select_related(
+        'listing'
+    ).order_by('-created_at')
+
+    # Create CSV response
+    response = HttpResponse(
+        content_type='text/csv; charset=utf-8'
+    )
+
+    response['Content-Disposition'] = (
+        'attachment; filename="femagro_buyer_enquiries.csv"'
+    )
+
+    response.write('\ufeff')
+
+    writer = csv.writer(response)
+
+    # CSV headings
+    writer.writerow([
+        'Product',
+        'Buyer Name',
+        'Buyer Email',
+        'Buyer Phone',
+        'Enquiry Message',
+        'Status',
+        'Date Received'
+    ])
+
+    # Export enquiry records
+    for enquiry in enquiries:
+        writer.writerow([
+            enquiry.listing.title,
+            enquiry.buyer_name,
+            enquiry.buyer_email,
+            enquiry.buyer_phone,
+            enquiry.message,
+            enquiry.status,
+            timezone.localtime(enquiry.created_at).strftime(
+                '%Y-%m-%d %H:%M'
+            ) if enquiry.created_at else ''
+        ])
+
+    return response
+
+
+@staff_member_required
+def custom_admin_dashboard(request):
+    User = get_user_model()
+
+    context = {
+        'total_users': User.objects.count(),
+        'total_sellers': SellerProfile.objects.count(),
+        'pending_sellers': SellerProfile.objects.filter(
+            verification_status='pending'
+        ).count(),
+        'verified_sellers': SellerProfile.objects.filter(
+            verification_status='verified'
+        ).count(),
+        'total_listings': MarketplaceListing.objects.count(),
+        'pending_listings': MarketplaceListing.objects.filter(
+            status='pending'
+        ).count(),
+        'active_listings': MarketplaceListing.objects.filter(
+            status='active'
+        ).count(),
+        'total_enquiries': ProductEnquiry.objects.count(),
+        'new_enquiries': ProductEnquiry.objects.filter(
+            status='new'
+        ).count(),
+        'total_donations': Donation.objects.count(),
+        'total_categories': Category.objects.count(),
+        'total_guides': Guide.objects.count(),
+        'total_technologies': Technology.objects.count(),
+        'total_services': Service.objects.count(),
+        'total_crop_products': Product.objects.count(),
+        'total_livestock': Livestock.objects.count(),
+        'total_product_images': ProductImage.objects.count(),
+        'total_farmer_tips': FarmerTip.objects.count(),
+        'total_blog_posts': BlogPost.objects.count(),
+        'total_testimonials': Testimonial.objects.count(),
+        'total_contact_messages': ContactMessage.objects.count(),
+    }
+
+    return render(
+        request,
+        'marketplace/admin_dashboard.html',
+        context
+    )
+
+
+def marketplace_home(request):
+    listings = MarketplaceListing.objects.filter(
+        status='active',
+        seller__verification_status='verified'
+    ).select_related(
+        'seller',
+        'category'
+    ).order_by('-created_at')
+
+    context = {
+        'listings': listings,
+        'total_listings': listings.count(),
+    }
+
+    return render(
+        request,
+        'marketplace/marketplace_home.html',
+        context
+    )
+
+
+def marketplace_product_detail(request, listing_id):
+    listing = get_object_or_404(
+        MarketplaceListing.objects.select_related(
+            'seller',
+            'category'
+        ),
+        id=listing_id,
+        status='active',
+        seller__verification_status='verified'
+    )
+
+    form = ProductEnquiryForm()
+
+    if request.method == 'POST':
+        form = ProductEnquiryForm(request.POST)
+
+        if form.is_valid():
+            enquiry = form.save(commit=False)
+            enquiry.listing = listing
+
+            if request.user.is_authenticated:
+                enquiry.buyer = request.user
+
+            enquiry.save()
+
+            messages.success(
+                request,
+                'Your enquiry has been sent successfully. '
+                'The farmer can now review your message.'
+            )
+
+            return redirect(
+                'marketplace_product_detail',
+                listing_id=listing.id
+            )
+
+    context = {
+        'listing': listing,
+        'form': form,
+    }
+
+    return render(
+        request,
+        'marketplace/product_detail.html',
+        context
+    )
+
+
+@staff_member_required
+def marketplace_admin_management(request):
+    pending_sellers = SellerProfile.objects.filter(
+        verification_status='pending'
+    ).select_related(
+        'user'
+    ).order_by('-created_at')
+
+    pending_listings = MarketplaceListing.objects.filter(
+        status='pending'
+    ).select_related(
+        'seller',
+        'seller__user',
+        'category'
+    ).order_by('-created_at')
+
+    active_listings = MarketplaceListing.objects.filter(
+        status='active'
+    ).select_related(
+        'seller',
+        'category'
+    ).order_by('-created_at')
+
+
+    inactive_listings = MarketplaceListing.objects.filter(
+        status='inactive',
+        seller__verification_status='verified'
+    ).select_related(
+        'seller',
+        'category'
+    ).order_by('-updated_at')
+
+
+    context = {
+        'pending_sellers': pending_sellers,
+        'pending_listings': pending_listings,
+        'active_listings': active_listings,
+        'pending_sellers_count': pending_sellers.count(),
+        'pending_listings_count': pending_listings.count(),
+        'active_listings_count': active_listings.count(),
+        'inactive_listings': inactive_listings,
+        'inactive_listings_count': inactive_listings.count(),
+    }
+
+    return render(
+        request,
+        'marketplace/admin_marketplace_management.html',
+        context
+    )
+
+
+
+@login_required
+def create_marketplace_listing(request):
+    seller = get_object_or_404(
+        SellerProfile,
+        user=request.user
+    )
+
+    # Only verified sellers can publish product listings.
+    if seller.verification_status != 'verified':
+        messages.warning(
+            request,
+            'Your seller account must be verified before you can add products.'
+        )
+        return redirect('seller_dashboard')
+
+    if request.method == 'POST':
+        form = MarketplaceListingForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+            listing = form.save(commit=False)
+            listing.seller = seller
+            listing.status = 'pending'
+            listing.save()
+
+            messages.success(
+                request,
+                'Your product listing has been submitted for approval.'
+            )
+
+            return redirect('seller_dashboard')
+
+    else:
+        form = MarketplaceListingForm()
+
+    return render(
+        request,
+        'marketplace/create_listing.html',
+        {'form': form}
+    )
+
+
+@login_required
+def edit_marketplace_listing(request, listing_id):
+    seller = get_object_or_404(
+        SellerProfile,
+        user=request.user
+    )
+
+    # Only the listing's owner can edit it
+    listing = get_object_or_404(
+        MarketplaceListing,
+        id=listing_id,
+        seller=seller
+    )
+
+    if request.method == 'POST':
+        form = MarketplaceListingForm(
+            request.POST,
+            request.FILES,
+            instance=listing
+        )
+
+        if form.is_valid():
+            updated_listing = form.save(commit=False)
+            updated_listing.status = 'pending'
+            updated_listing.save()
+
+            messages.success(
+                request,
+                'Your listing was updated and sent for admin review.'
+            )
+            return redirect('seller_dashboard')
+    else:
+        form = MarketplaceListingForm(instance=listing)
+
+    return render(
+        request,
+        'marketplace/edit_listing.html',
+        {
+            'form': form,
+            'listing': listing,
+        }
+    )
+
+
+@login_required
+def update_seller_listing_status(request, listing_id):
+    if request.method != 'POST':
+        return redirect('seller_dashboard')
+
+    seller = get_object_or_404(
+        SellerProfile,
+        user=request.user
+    )
+
+    listing = get_object_or_404(
+        MarketplaceListing,
+        id=listing_id,
+        seller=seller
+    )
+
+    if seller.verification_status != 'verified':
+        messages.error(
+            request,
+            'Your seller account must be verified to manage listings.'
+        )
+        return redirect('seller_dashboard')
+
+    new_status = request.POST.get('status', '').strip()
+
+    # An active listing can be sold or deactivated.
+    if listing.status == 'active' and new_status in ['sold', 'inactive']:
+        listing.status = new_status
+
+    # A previously deactivated listing can be reactivated.
+    elif listing.status == 'inactive' and new_status == 'active':
+        listing.status = 'active'
+
+    else:
+        messages.error(
+            request,
+            'This listing status change is not allowed.'
+        )
+        return redirect('seller_dashboard')
+
+    listing.save(update_fields=['status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'Your listing "{listing.title}" status was updated successfully.'
+    )
+
+    return redirect('seller_dashboard')
+
+
+
+@staff_member_required
+def approve_seller(request, seller_id):
+    if request.method != 'POST':
+        return redirect('marketplace_admin_management')
+
+    seller = get_object_or_404(SellerProfile, id=seller_id)
+
+    if seller.verification_status != 'pending':
+        messages.warning(
+            request,
+            'This seller application is no longer pending.'
+        )
+        return redirect('marketplace_admin_management')
+
+    seller.verification_status = 'verified'
+    seller.save(update_fields=['verification_status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{seller.business_name} has been verified successfully.'
+    )
+
+    return redirect('marketplace_admin_management')
+
+@staff_member_required
+def approve_listing(request, listing_id):
+    if request.method != 'POST':
+        return redirect('marketplace_admin_management')
+
+    listing = get_object_or_404(MarketplaceListing, id=listing_id)
+
+    if listing.status != 'pending':
+        messages.warning(
+            request,
+            'This product listing is no longer pending.'
+        )
+        return redirect('marketplace_admin_management')
+
+    if listing.seller.verification_status != 'verified':
+        messages.warning(
+            request,
+            'The seller must be verified before this listing can be approved.'
+        )
+        return redirect('marketplace_admin_management')
+
+    listing.status = 'active'
+    listing.save(update_fields=['status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{listing.title} has been approved and is now active.'
+    )
+
+    return redirect('marketplace_admin_management')
+
+
+@staff_member_required
+def reject_listing(request, listing_id):
+    if request.method != 'POST':
+        return redirect('marketplace_admin_management')
+
+    listing = get_object_or_404(MarketplaceListing, id=listing_id)
+
+    if listing.status != 'pending':
+        messages.warning(
+            request,
+            'This product listing is no longer pending.'
+        )
+        return redirect('marketplace_admin_management')
+
+    listing.status = 'rejected'
+    listing.save(update_fields=['status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{listing.title} has been rejected.'
+    )
+
+    return redirect('marketplace_admin_management')
+
+
+@staff_member_required
+def deactivate_listing(request, listing_id):
+    if request.method != 'POST':
+        return redirect('marketplace_admin_management')
+
+    listing = get_object_or_404(MarketplaceListing, id=listing_id)
+
+    if listing.status != 'active':
+        messages.warning(
+            request,
+            'Only active listings can be deactivated.'
+        )
+        return redirect('marketplace_admin_management')
+
+    listing.status = 'inactive'
+    listing.save(update_fields=['status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{listing.title} has been deactivated.'
+    )
+
+    return redirect('marketplace_admin_management')
+
+
+@staff_member_required
+def reactivate_listing(request, listing_id):
+    if request.method != 'POST':
+        return redirect('marketplace_admin_management')
+
+    listing = get_object_or_404(
+        MarketplaceListing,
+        id=listing_id
+    )
+
+    if listing.status != 'inactive':
+        messages.warning(
+            request,
+            'Only inactive listings can be reactivated.'
+        )
+        return redirect('marketplace_admin_management')
+
+    if listing.seller.verification_status != 'verified':
+        messages.warning(
+            request,
+            'This seller must be verified before the listing can be reactivated.'
+        )
+        return redirect('marketplace_admin_management')
+
+    listing.status = 'active'
+    listing.save(update_fields=['status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{listing.title} has been reactivated successfully.'
+    )
+
+    return redirect('marketplace_admin_management')
+
+
+@staff_member_required
+def reject_seller(request, seller_id):
+    if request.method != 'POST':
+        return redirect('marketplace_admin_management')
+
+    seller = get_object_or_404(SellerProfile, id=seller_id)
+
+    if seller.verification_status != 'pending':
+        messages.warning(
+            request,
+            'This seller application is no longer pending.'
+        )
+        return redirect('marketplace_admin_management')
+
+    seller.verification_status = 'rejected'
+    seller.save(update_fields=['verification_status', 'updated_at'])
+
+    messages.success(
+        request,
+        f'{seller.business_name} application has been rejected.'
+    )
+
+    return redirect('marketplace_admin_management')
 
 
 # ── Rate limiting helper ───────────────────────────
@@ -626,6 +1421,7 @@ def verify_payment(request):
 
 # ── Webhook (Paystack server-to-server backup) ─────
 
+
 @csrf_exempt
 @require_POST
 def paystack_webhook(request):
@@ -669,18 +1465,10 @@ def paystack_webhook(request):
             )
             return HttpResponse(status=200)
 
-        expected_amount = int(donation.amount * 100)
-
-        valid_payment = (
-            transaction_data.get('status') == 'success'
-            and transaction_data.get('reference') == donation.reference
-            and transaction_data.get('amount') == expected_amount
-            and transaction_data.get('currency') == 'NGN'
-        )
-
-        if not valid_payment:
+        # Verify directly with Paystack before marking as paid
+        if not verify_paystack_transaction(reference, donation):
             logger.warning(
-                f'Webhook: invalid payment details ref={reference}'
+                f'Webhook: transaction verification failed ref={reference}'
             )
             return HttpResponse(status=200)
 
@@ -787,7 +1575,7 @@ def verify_paystack_transaction(reference, donation):
             f'Paystack verification error: {error}'
         )
         return False
-    
+
 def _mark_donation_paid(donation):
 
     with transaction.atomic():

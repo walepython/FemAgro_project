@@ -25,6 +25,11 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
             <!-- MAIN NAV LINKS -->
             <ul class="navbar-links">
                 <li><a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Home</a></li>
+                <li>
+                    <a href="{% url 'marketplace_home' %}"
+                         class="nav-link {% if request.resolver_match.url_name == 'marketplace_home' %}active{% endif %}"> Marketplace
+                    </a>
+                </li>
                 <li><a href="{% url 'about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">About</a></li>
                 <li><a href="{% url 'guides' %}" class="nav-link {% if request.resolver_match.url_name == 'guides' %}active{% endif %}">Guides</a></li>
                 <li><a href="{% url 'farm_technology' %}" class="nav-link {% if request.resolver_match.url_name == 'farm_technology' %}active{% endif %}">Farm Technology</a></li>
@@ -51,17 +56,59 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
                     >
                 </form>
 
+
                 <!-- Auth -->
-                {% if user.is_authenticated %}
-                    <div class="user-menu">
-                        <div class="user-avatar">{{ user.get_full_name|default:user.username|first|upper }}</div>
-                        <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
-                        <a href="{% url 'logout' %}" class="btn-nav-outline">Logout</a>
-                    </div>
-                {% else %}
-                    <a href="{% url 'login' %}" class="btn-nav-outline">Login</a>
-                    <a href="{% url 'signup' %}" class="btn-nav-solid">Register</a>
-                {% endif %}
+            <!-- Account dropdown -->
+            <details class="account-dropdown">
+                <summary class="account-trigger">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Account</span>
+                    <i class="fas fa-chevron-down account-chevron"></i>
+                </summary>
+
+                <div class="account-menu">
+                    {% if user.is_authenticated %}
+                        <div class="account-menu-heading">
+                            Signed in as <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        </div>
+
+                        {% if user.is_staff %}
+                        <a href="{% url 'custom_admin_dashboard' %}">
+                            <i class="fas fa-gauge-high"></i>
+                            Admin Dashboard
+                        </a>
+                        <a href="{% url 'marketplace_admin_management' %}">
+                            <i class="fas fa-basket-shopping"></i>
+                            Market Management
+                         </a>
+                        {% endif %}
+
+                        {% if user.seller_profile %}
+                            <a href="{% url 'seller_dashboard' %}">
+                                <i class="fas fa-store"></i> Seller Dashboard
+                            </a>
+                        {% else %}
+                            <a href="{% url 'seller_register' %}">
+                                <i class="fas fa-store"></i> Become a Seller
+                            </a>
+                        {% endif %}
+
+                        <a href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                        <a href="{% url 'signup' %}">
+                            <i class="fas fa-user-plus"></i> Register
+                        </a>
+                        <a href="{% url 'seller_register' %}">
+                            <i class="fas fa-store"></i> Become a Seller
+                        </a>
+                    {% endif %}
+                </div>
+            </details>
 
                 <!-- Mobile hamburger -->
                 <button class="hamburger" id="hamburgerBtn" aria-label="Toggle menu">
@@ -135,6 +182,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     <div class="mobile-menu" id="mobileMenu">
         <div class="mobile-menu-inner">
             <a href="{% url 'home' %}" class="mobile-nav-link">Home</a>
+            <a href="{% url 'marketplace_home' %}" class="mobile-nav-link">
+                 Marketplace
+            </a>
             <a href="{% url 'about' %}" class="mobile-nav-link">About</a>
             <a href="{% url 'guides' %}" class="mobile-nav-link">Guides</a>
             <a href="{% url 'farm_technology' %}" class="mobile-nav-link">Farm Technology</a>
@@ -154,10 +204,33 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
             </div>
             <hr class="mobile-divider">
             {% if user.is_authenticated %}
+                    {% if user.is_staff %}
+                    <a href="{% url 'custom_admin_dashboard' %}" class="mobile-nav-link">
+                        Admin Dashboard
+                    </a>
+                    <a href="{% url 'marketplace_admin_management' %}" class="mobile-nav-link">
+                        Market Management
+                    </a>
+                {% endif %}
+                {% if user.seller_profile %}
+                    <a href="{% url 'seller_dashboard' %}" class="mobile-nav-link">
+                        Seller Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'seller_register' %}" class="mobile-nav-link">
+                        Become a Seller
+                    </a>
+                {% endif %}
+
                 <a href="{% url 'logout' %}" class="mobile-nav-link">Logout</a>
             {% else %}
                 <a href="{% url 'login' %}" class="mobile-nav-link">Login</a>
-                <a href="{% url 'signup' %}" class="mobile-nav-link mobile-register">Register</a>
+                <a href="{% url 'signup' %}" class="mobile-nav-link mobile-register">
+                    Register
+                </a>
+                <a href="{% url 'seller_register' %}" class="mobile-nav-link">
+                    Become a Seller
+                </a>
             {% endif %}
         </div>
     </div>

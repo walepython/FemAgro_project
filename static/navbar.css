@@ -449,3 +449,126 @@
     .category-item { padding: 6px 10px; min-width: 64px; }
     .navbar-top { margin-bottom:0;}
 }
+
+/* Account dropdown — matched to FemAgro's teal navbar */
+.account-dropdown {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.account-trigger {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    color: #fff;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 8px;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+    font: inherit;
+    font-weight: 600;
+}
+
+.account-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.account-trigger:hover,
+.account-dropdown[open] .account-trigger {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.account-chevron {
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.account-dropdown[open] .account-chevron {
+    transform: rotate(180deg);
+}
+
+/* Dropdown panel */
+.account-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 220px;
+    padding: 8px;
+    background: #0f6b57;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Each menu option occupies its own row */
+.account-menu a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    color: #f3fbf7;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.account-menu a:hover {
+    color: #fff;
+    background: #16836b;
+}
+
+.account-menu a i {
+    width: 17px;
+    text-align: center;
+}
+
+.account-menu-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    color: #c5e3d8;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.account-menu-heading strong {
+    color: #fff;
+    font-size: 14px;
+}
+
+/* Fix Account dropdown visibility and stacking */
+.navbar-top,
+.navbar-top .navbar-container,
+.navbar-right {
+    overflow: visible !important;
+}
+
+.account-dropdown {
+    position: relative;
+    z-index: 2000;
+}
+
+.account-dropdown[open] > .account-menu {
+    display: flex !important;
+    flex-direction: column;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 2001;
+}

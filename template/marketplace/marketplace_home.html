@@ -1,0 +1,247 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FemAgro Marketplace{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+.marketplace-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.marketplace-hero {
+    background: #0F6E56;
+    color: white;
+    padding: 55px 30px;
+    border-radius: 18px;
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.marketplace-hero h1 {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+.marketplace-hero p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.marketplace-count {
+    color: #64748b;
+    margin-bottom: 22px;
+}
+
+.marketplace-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+}
+
+.marketplace-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    transition: transform 0.2s ease;
+}
+
+.marketplace-card:hover {
+    transform: translateY(-4px);
+}
+
+.marketplace-card img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+}
+
+.marketplace-image-placeholder {
+    height: 210px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 3rem;
+}
+
+.marketplace-card-content {
+    padding: 20px;
+}
+
+.marketplace-card h3 {
+    color: #14532d;
+    margin: 0 0 12px;
+}
+
+.marketplace-price {
+    font-size: 1.35rem;
+    font-weight: bold;
+    color: #0F6E56;
+    margin: 12px 0;
+}
+
+.marketplace-details {
+    color: #64748b;
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.marketplace-seller {
+    border-top: 1px solid #e2e8f0;
+    margin-top: 15px;
+    padding-top: 12px;
+    color: #334155;
+}
+
+.marketplace-contact {
+    display: inline-block;
+    background: #0F6E56;
+    color: white;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    margin-top: 15px;
+    font-weight: 600;
+}
+
+.marketplace-contact:hover {
+    background: #166534;
+    color: white;
+}
+
+.marketplace-empty {
+    text-align: center;
+    padding: 55px 20px;
+    background: #f8fafc;
+    border-radius: 14px;
+}
+.marketplace-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 16px;
+    border: 1px solid #176b3a;
+    border-radius: 8px;
+    background: #176b3a;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.marketplace-view-btn:hover {
+    background: #12552e;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.marketplace-view-btn:focus-visible {
+    outline: 3px solid #f0b429;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .marketplace-hero h1 {
+        font-size: 1.8rem;
+    }
+
+    .marketplace-page {
+        padding: 25px 15px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="marketplace-page">
+
+    <section class="marketplace-hero">
+        <h1>FemAgro Marketplace</h1>
+        <p>
+            Discover fresh agricultural products from farmers.
+            Connect directly with sellers and support local agriculture.
+        </p>
+    </section>
+
+    <h2>Available Agricultural Products</h2>
+
+    <p class="marketplace-count">
+        {{ total_listings }} product{{ total_listings|pluralize }} available
+    </p>
+
+    {% if listings %}
+        <div class="marketplace-grid">
+
+            {% for listing in listings %}
+                <article class="marketplace-card">
+
+                    {% if listing.image %}
+                        <img src="{{ listing.image.url }}"
+                             alt="{{ listing.title }}">
+                    {% else %}
+                        <div class="marketplace-image-placeholder">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="marketplace-card-content">
+
+                        <h3>{{ listing.title }}</h3>
+
+                        <div class="marketplace-details">
+                            Category: {{ listing.category.name }}
+                        </div>
+
+                        <div class="marketplace-price">
+                            ₦{{ listing.price|floatformat:2 }}
+                        </div>
+
+                        <div class="marketplace-details">
+                            Quantity available:
+                            {{ listing.quantity_available }}
+                            {{ listing.get_unit_display }}
+                            <br>
+                            Location: {{ listing.location }}
+                        </div>
+
+                        <div class="marketplace-seller">
+                            <strong>Seller:</strong>
+                            {{ listing.seller.business_name }}
+                        </div>
+
+                        <a class="marketplace-contact"
+                           href="tel:{{ listing.seller.phone_number }}">
+                            <i class="fas fa-phone"></i>
+                            Contact Seller
+                        </a>
+                            <a href="{% url 'marketplace_product_detail' listing.id %}" class="marketplace-view-btn"> View Product / Make Enquiry</a>
+
+                    </div>
+                </article>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="marketplace-empty">
+            <h3>No products available yet</h3>
+            <p>
+                Farmers will display their agricultural products here
+                once their listings have been approved.
+            </p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

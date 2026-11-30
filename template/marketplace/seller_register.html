@@ -1,0 +1,159 @@
+
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Become a Seller | FemAgro{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'shop.css' %}">
+<style>
+    .seller-register {
+        max-width: 850px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .seller-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .seller-header h1 {
+        color: #218838;
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+
+    .seller-header p {
+        color: #666;
+        line-height: 1.7;
+    }
+
+    .seller-form-card {
+        background: #fff;
+        padding: 35px;
+        border-radius: 14px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    .seller-form-card label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .seller-form-card .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 7px;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+        font-size: 15px;
+    }
+
+    .seller-form-card textarea {
+        resize: vertical;
+    }
+
+    .seller-submit {
+        background: #218838;
+        color: white;
+        border: none;
+        padding: 14px 25px;
+        border-radius: 7px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        font-size: 16px;
+    }
+
+    .seller-submit:hover {
+        background: #176b2c;
+    }
+
+    .seller-note {
+        background: #f0f8f1;
+        border-left: 4px solid #218838;
+        padding: 15px;
+        margin-bottom: 25px;
+        border-radius: 5px;
+        color: #444;
+        line-height: 1.6;
+    }
+
+    .form-error {
+        color: #c62828;
+        font-size: 14px;
+        margin-top: -15px;
+        margin-bottom: 15px;
+    }
+
+    @media(max-width: 600px) {
+        .seller-form-card {
+            padding: 22px;
+        }
+
+        .seller-header h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="seller-register">
+
+    <div class="seller-header">
+        <h1><i class="fas fa-store"></i> Become a FemAgro Seller</h1>
+        <p>
+            Register your farm or agricultural business and connect
+            with buyers interested in your agricultural products.
+        </p>
+    </div>
+
+    <div class="seller-form-card">
+
+        <div class="seller-note">
+            <strong><i class="fas fa-info-circle"></i> Important:</strong>
+            Your seller application will be reviewed by the FemAgro
+            administration team before your products can be published.
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="form-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="form-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="seller-submit">
+                <i class="fas fa-paper-plane"></i>
+                Submit Seller Application
+            </button>
+        </form>
+
+    </div>
+</section>
+{% endblock %}

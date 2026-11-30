@@ -1,5 +1,7 @@
 from django.db import models
-
+from django.conf import settings
+from django.core.validators import MinValueValidator, MaxValueValidator
+from decimal import Decimal
 from django.utils.text import slugify
 import uuid
 # Create your models here.
@@ -232,3 +234,174 @@ class Donation(models.Model):
     @property
     def amount_display(self):
         return f"₦{self.amount:,.2f}"
+
+class SellerProfile(models.Model):
+
+    VERIFICATION_STATUS = [
+        ('pending', 'Pending Review'),
+        ('verified', 'Verified'),
+        ('rejected', 'Rejected'),
+    ]
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='seller_profile'
+    )
+
+    business_name = models.CharField(max_length=150)
+
+    phone_number = models.CharField(max_length=30)
+
+    location = models.CharField(max_length=200)
+
+    farm_description = models.TextField(blank=True)
+
+    profile_image = models.ImageField(
+        upload_to='seller_profiles/',
+        blank=True,
+        null=True
+    )
+
+    verification_status = models.CharField(
+        max_length=20,
+        choices=VERIFICATION_STATUS,
+        default='pending'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.business_name} - {self.user.username}"
+
+class MarketplaceListing(models.Model):
+
+    LISTING_STATUS = [
+        ('pending', 'Pending Review'),
+        ('active', 'Approved / Active'),
+        ('rejected', 'Rejected'),
+        ('sold', 'Sold'),
+        ('inactive', 'Inactive'),
+    ]
+
+    UNIT_CHOICES = [
+        ('kg', 'Kilogram'),
+        ('gram', 'Gram'),
+        ('bag', 'Bag'),
+        ('crate', 'Crate'),
+        ('tonne', 'Tonne'),
+        ('piece', 'Piece'),
+        ('litre', 'Litre'),
+        ('bunch', 'Bunch'),
+        ('other', 'Other'),
+    ]
+
+    seller = models.ForeignKey(
+        SellerProfile,
+        on_delete=models.CASCADE,
+        related_name='listings'
+    )
+
+    title = models.CharField(max_length=200)
+
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.PROTECT,
+        related_name='marketplace_listings'
+    )
+
+    description = models.TextField()
+
+    price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.01'))]
+    )
+
+    quantity_available = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        validators=[MinValueValidator(Decimal('0.001'))]
+    )
+
+    unit = models.CharField(
+        max_length=20,
+        choices=UNIT_CHOICES,
+        default='kg'
+    )
+
+    location = models.CharField(max_length=200)
+
+    image = models.ImageField(
+        upload_to='marketplace/listings/',
+        blank=True,
+        null=True
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=LISTING_STATUS,
+        default='pending'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Marketplace Listing'
+        verbose_name_plural = 'Marketplace Listings'
+
+    def __str__(self):
+        return self.title
+
+class ProductEnquiry(models.Model):
+
+    ENQUIRY_STATUS = [
+        ('new', 'New'),
+        ('responded', 'Responded'),
+        ('closed', 'Closed'),
+    ]
+
+    listing = models.ForeignKey(
+        MarketplaceListing,
+        on_delete=models.CASCADE,
+        related_name='enquiries'
+    )
+
+    buyer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='product_enquiries'
+    )
+
+    buyer_name = models.CharField(max_length=150)
+
+    buyer_email = models.EmailField()
+
+    buyer_phone = models.CharField(max_length=30)
+
+    message = models.TextField()
+
+    status = models.CharField(
+        max_length=20,
+        choices=ENQUIRY_STATUS,
+        default='new'
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Product Enquiry'
+        verbose_name_plural = 'Product Enquiries'
+
+    def __str__(self):
+        return f"{self.buyer_name} - {self.listing.title}"
