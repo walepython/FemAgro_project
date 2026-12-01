@@ -242,24 +242,45 @@ CSRF_TRUSTED_ORIGINS = config(
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': (
+                '{levelname} {asctime} {name} '
+                '{message}'
+            ),
+            'style': '{',
+        },
+    },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
             'level': 'ERROR',
+            'formatter': 'verbose',
         },
     },
     'loggers': {
-        'AgricApp.views': {
+        'django': {
             'handlers': ['console'],
             'level': 'ERROR',
             'propagate': True,
         },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+        'AgricApp.views': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
     },
-
 }
+
 
 LOGIN_URL = 'login'
 
