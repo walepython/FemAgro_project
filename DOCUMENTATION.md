@@ -2,11 +2,31 @@
 
 ## 1. Project Overview
 
-FemAgro is an agricultural information platform developed with Python and Django.
+FemAgro is an agricultural information and marketplace platform developed using Python and Django.
 
-Its primary purpose is to provide structured agricultural information, including crop details, livestock management, farming guides, agricultural technologies and educational content.
+The platform provides agricultural information, including crop cultivation, livestock management, farming guides, agricultural technology and educational articles.
 
-The platform also includes user authentication, content management, contact messaging and an online donation workflow.
+It also provides a marketplace where approved sellers can publish agricultural product listings and communicate with potential buyers.
+
+Other application features include:
+
+- User registration and authentication.
+- Agricultural content management.
+- Seller registration and approval.
+- Marketplace listings and product enquiries.
+- Contact messaging.
+- Donation transaction processing through Paystack.
+- Email notifications.
+
+### Production website
+
+https://femagro-project.onrender.com
+
+### Source repository
+
+https://github.com/walepython/FemAgro_project
+
+---
 
 ## 2. Technology Stack
 
@@ -14,14 +34,22 @@ The platform also includes user authentication, content management, contact mess
 |---|---|
 | Programming language | Python |
 | Backend framework | Django 6.0.3 |
-| Database | SQLite |
+| Local development database | SQLite |
+| Production database | Neon PostgreSQL |
 | Frontend | HTML, CSS and JavaScript |
 | Rich-text editor | django-ckeditor-5 |
 | Image processing | Pillow |
 | HTTP client | Requests |
-| Payment provider | Paystack |
+| Payment provider | Paystack (test mode) |
 | Email service | Gmail SMTP |
 | Environment configuration | python-decouple |
+| Database URL parsing | dj-database-url |
+| Production application server | Gunicorn |
+| Static file serving | WhiteNoise |
+| Production media storage | Cloudinary |
+| Hosting | Render |
+
+---
 
 ## 3. Application Architecture
 
@@ -29,7 +57,7 @@ The application follows Django's Model-View-Template (MVT) architecture.
 
 ### Model
 
-Models define the database structure and represent the application's data.
+Models define the database structure and represent application data.
 
 Location:
 
@@ -64,18 +92,20 @@ Agric_Farm/urls.py
 AgricApp/urls.py
 ```
 
+---
+
 ## 4. Database Models
 
-The application defines twelve models.
+The application currently defines fifteen models.
 
 ### 4.1 Category
 
 Stores agricultural categories.
 
 Fields:
-- `name`: Category name.
-- `slug`: URL-friendly category identifier.
-- `description`: Category description.
+- `name`
+- `slug`
+- `description`
 
 The slug is generated automatically from the category name when it is empty.
 
@@ -96,8 +126,6 @@ Relationship:
 
 A Guide belongs to one Category. A Category can contain multiple Guides.
 
-Guides are ordered by newest creation date.
-
 ### 4.3 Technology
 
 Stores agricultural technology information.
@@ -112,8 +140,6 @@ Fields:
 - `content`
 - `image`
 - `created_at`
-
-The slug is generated from the title when not supplied.
 
 ### 4.4 Service
 
@@ -149,8 +175,6 @@ Fields:
 - `created_at`
 
 A Product belongs to one Category.
-
-The model contains agricultural information to help users understand crop cultivation and management.
 
 ### 4.6 Livestock
 
@@ -207,8 +231,6 @@ Fields:
 - `slug`
 - `created_at`
 
-Blog posts are ordered by newest creation date.
-
 ### 4.10 Testimonial
 
 Stores testimonials.
@@ -220,8 +242,6 @@ Fields:
 - `rating`
 - `image_url`
 - `created_at`
-
-The default rating is 5.
 
 ### 4.11 ContactMessage
 
@@ -264,11 +284,48 @@ The transaction reference is unique.
 
 The `amount_display` property formats the donation amount as Nigerian Naira.
 
-**Important:** The `monthly` field stores a monthly-donation selection. A recurring Paystack subscription implementation has not been established by the supplied code.
+The `monthly` field stores a monthly-donation selection. It does not independently implement recurring subscription billing.
+
+### 4.13 SellerProfile
+
+Stores marketplace seller information.
+
+The model connects a seller profile to a Django user account.
+
+Known marketplace functionality includes:
+- Seller business information.
+- Contact information.
+- Location.
+- Farm description.
+- Profile image.
+- Verification status.
+- Creation and update timestamps.
+
+Seller registration begins with a pending verification status.
+
+### 4.14 MarketplaceListing
+
+Stores agricultural product listings published by approved sellers.
+
+The model connects marketplace listings to seller profiles and supports listing management through the seller dashboard.
+
+Listings have status-based management, including active, pending, sold and inactive states.
+
+### 4.15 ProductEnquiry
+
+Stores enquiries submitted by potential buyers about marketplace listings.
+
+Enquiries are associated with marketplace listings and support seller enquiry management.
+
+Known enquiry workflow includes new, responded and closed enquiry states.
+
+For exact field definitions and relationship options, refer to the current model implementation in `AgricApp/models.py`.
+
+---
 
 ## 5. Database Relationships
 
-The principal relationships are:
+The principal relationships include:
 
 ```text
 Category
@@ -288,13 +345,24 @@ Product
 Livestock
    |
    |----< ProductImage
+
+
+User
+   |
+   |---- SellerProfile
+                |
+                |----< MarketplaceListing
+                              |
+                              |----< ProductEnquiry
 ```
 
-The `Category` model has one-to-many relationships with Guide, Product and Livestock.
+The Category model has one-to-many relationships with Guide, Product and Livestock.
 
-The `ProductImage` model can reference either a Product or Livestock record.
+ProductImage can reference either a Product or Livestock record.
 
-The other models do not declare foreign-key relationships in the supplied models file.
+SellerProfile connects marketplace seller information to a Django user account. Marketplace listings belong to sellers, and enquiries relate to listings.
+
+---
 
 ## 6. Application URL Structure
 
@@ -310,47 +378,63 @@ It provides:
 - Application routes under `/farm/`.
 - CKEditor 5 routes under `/ckeditor5/`.
 
-### Application routes
+### Main application routes
 
-| Route | View | Purpose |
-|---|---|---|
-| `/farm/` | `home` | Homepage |
-| `/farm/crop/<id>/` | `crop_detail` | Crop information |
-| `/farm/about/` | `AboutView` | About page |
-| `/farm/services/` | `ServicesView` | Services |
-| `/farm/livestock/` | `livestock_list` | Livestock listings |
-| `/farm/livestock/<id>/` | `livestock_detail` | Livestock details |
-| `/farm/blog/` | `blog_list` | Blog listing |
-| `/farm/blog/<slug>/` | `blog_detail` | Blog details |
-| `/farm/contact/` | `ContactView` | Contact form |
-| `/farm/search/` | `search` | Search functionality |
-| `/farm/guides/` | `guides` | Farming guides |
-| `/farm/guides/<slug>/` | `guide_detail` | Guide details |
-| `/farm/farm-technology/` | `farm_technology` | Technology listing |
-| `/farm/farm-technology/<slug>/` | `technology_detail` | Technology details |
-| `/farm/category/<slug>/` | `category_list` | Category listings |
-| `/farm/login/` | `login_view` | User login |
-| `/farm/signup/` | `signup_view` | User registration |
-| `/farm/logout/` | `logout_view` | User logout |
-| `/farm/donate/` | `donation_page` | Donation form |
-| `/farm/donation/verify/` | `verify_payment` | Manual payment verification |
-| `/farm/paystack/webhook/` | `paystack_webhook` | Paystack webhook |
-| `/farm/paystack/callback/` | `paystack_callback` | Payment callback |
-| `/farm/donate/success/` | `donation_success` | Donation success page |
-| `/farm/donate/failed/` | `donation_failed` | Donation failure page |
+| Route | Purpose |
+|---|---|
+| `/farm/` | Homepage |
+| `/farm/crop/<id>/` | Crop information |
+| `/farm/about/` | About page |
+| `/farm/services/` | Services |
+| `/farm/livestock/` | Livestock listings |
+| `/farm/livestock/<id>/` | Livestock details |
+| `/farm/blog/` | Blog listing |
+| `/farm/blog/<slug>/` | Blog details |
+| `/farm/contact/` | Contact form |
+| `/farm/search/` | Search functionality |
+| `/farm/guides/` | Farming guides |
+| `/farm/guides/<slug>/` | Guide details |
+| `/farm/farm-technology/` | Technology listing |
+| `/farm/farm-technology/<slug>/` | Technology details |
+| `/farm/category/<slug>/` | Category listings |
+| `/farm/login/` | User login |
+| `/farm/signup/` | User registration |
+| `/farm/logout/` | User logout |
+| `/farm/donate/` | Donation form |
+| `/farm/donation/verify/` | Manual payment verification |
+| `/farm/paystack/webhook/` | Paystack webhook |
+| `/farm/paystack/callback/` | Payment callback |
+| `/farm/donate/success/` | Donation success page |
+| `/farm/donate/failed/` | Donation failure page |
+| `/farm/marketplace/` | Public marketplace |
+| `/marketplace/seller/register/` | Seller registration |
+| `/marketplace/seller/dashboard/` | Seller dashboard |
+| `/marketplace/admin-dashboard/` | Marketplace administration |
+
+The Django administration route is:
+
+```text
+/admin/
+```
+
+---
 
 ## 7. Application Views and Business Logic
 
-The main application logic is in `AgricApp/views.py`.
+The main application logic is in:
+
+```text
+AgricApp/views.py
+```
 
 ### Homepage
 
-The homepage retrieves:
+The homepage retrieves agricultural content, including:
 - Recently added products.
 - Recent testimonials.
 - Recent blog posts.
-- Paid donations.
-- Agricultural category counts.
+- Paid donation information.
+- Agricultural category information.
 - Donation totals and progress.
 
 ### Category listing
@@ -365,7 +449,7 @@ The category listing view:
 
 ### Search
 
-The search view searches product and livestock names and descriptions.
+The search view searches agricultural product and livestock information.
 
 ### Crop and livestock details
 
@@ -393,7 +477,27 @@ Successful registration automatically logs the user in.
 
 The ContactForm is a ModelForm based on ContactMessage.
 
-Submitted messages are saved to the database and administrators can review them in Django administration.
+Submitted messages are saved to the database for administrator review.
+
+### Marketplace
+
+Marketplace functionality is provided through seller registration, seller profile management, seller approval, listing management and product enquiries.
+
+The seller dashboard provides information about:
+- Total listings.
+- Active listings.
+- Pending listings.
+- Sold listings.
+- Inactive listings.
+- Total enquiries.
+- New enquiries.
+- Responded enquiries.
+- Closed enquiries.
+- Monthly enquiry activity.
+
+Marketplace administration allows authorized administrators to review seller applications and approve or reject seller registrations.
+
+---
 
 ## 8. Forms
 
@@ -419,9 +523,17 @@ It adds email, first name and last name fields while retaining Django's password
 
 Handles donation input and validation.
 
-The supplied code includes donor information, email, amount, anonymous selection and monthly selection.
+The donation form includes donor information, email, amount, anonymous selection and monthly selection.
 
-The donation amount is configured with a minimum of ₦100 and a maximum of ₦10,000,000.
+The configured donation amount has a minimum of ₦100 and a maximum of ₦10,000,000.
+
+### Marketplace forms
+
+Marketplace forms handle seller registration and marketplace listing submissions.
+
+For exact form fields and validation rules, refer to the current implementation in `AgricApp/forms.py` and the marketplace views.
+
+---
 
 ## 9. Django Administration
 
@@ -431,20 +543,9 @@ The administration configuration is defined in:
 AgricApp/admin.py
 ```
 
-The following models are registered:
+The application administration includes agricultural content, testimonials, contact messages and donation records.
 
-- Category
-- Product
-- Livestock
-- ProductImage
-- FarmerTip
-- Service
-- BlogPost
-- Guide
-- Technology
-- Testimonial
-- ContactMessage
-- Donation
+Marketplace administration also provides seller approval and listing management through the marketplace administration interface.
 
 ### CKEditor 5
 
@@ -470,6 +571,8 @@ The admin configuration includes:
 - Contact message read-status management.
 - Read-only donation transaction references.
 
+---
+
 ## 10. Paystack Donation Integration
 
 The donation workflow is implemented in `AgricApp/views.py`.
@@ -486,33 +589,43 @@ The donation workflow is implemented in `AgricApp/views.py`.
 
 The application sends the donation amount in kobo, as required by Paystack's transaction API.
 
-#### Payment callback
+### Payment callback
 
 After payment, Paystack redirects the visitor to the configured callback URL.
 
-The callback uses `verify_paystack_transaction()` to verify the transaction with Paystack before marking the donation as paid. Verification checks the transaction status, exact reference, expected amount in kobo, and NGN currency.
+The callback uses `verify_paystack_transaction()` to verify the transaction with Paystack before marking the donation as paid.
+
+Verification checks the transaction status, exact reference, expected amount in kobo and NGN currency.
 
 ### Manual payment verification
 
-The manual verification endpoint also uses `verify_paystack_transaction()`. A donation is marked as paid only after the transaction passes the required checks.
+The manual verification endpoint also uses `verify_paystack_transaction()`.
+
+A donation is marked as paid only after the transaction passes the required checks.
 
 ### Webhook
 
 The webhook endpoint:
-
 - Accepts POST requests.
-- Reads the `X-Paystack-Signature` header and validates it using HMAC SHA512 and the Paystack secret key.
+- Reads the `X-Paystack-Signature` header.
+- Validates the signature using HMAC SHA512 and the Paystack secret key.
 - Processes successful charge events.
-- Uses `verify_paystack_transaction()` to verify the transaction with Paystack, including its status, exact reference, expected amount, and NGN currency.
+- Uses `verify_paystack_transaction()` to verify the transaction.
 - Updates the donation only after successful verification.
 
-Donation updates use database transaction handling and row locking to help prevent duplicate processing. Donor notifications are sent only when the donation is newly marked as paid.
+Donation updates use database transaction handling and row locking to help prevent duplicate processing.
 
-### Payment mode and production notes
+Donor notifications are sent only when a donation is newly marked as paid.
 
-Use Paystack test credentials during development. Configure live credentials only in the production hosting environment, and keep them out of source code, documentation, and GitHub. The Paystack secret key must remain server-side.
+### Payment mode
 
-Production callback and webhook URLs must use HTTPS. The `monthly` field does not establish recurring billing; do not describe donations as recurring until a Paystack subscription or recurring-charge workflow is implemented.
+The deployed configuration uses Paystack test credentials.
+
+Live payment processing is not enabled by this deployment setup. Any future production activation requires an authorized account holder to review and configure the payment provider's production account and credentials.
+
+The monthly donation selection does not establish recurring subscription billing.
+
+---
 
 ## 11. Email Configuration
 
@@ -520,7 +633,7 @@ The project uses Gmail SMTP.
 
 Configuration is stored in `Agric_Farm/settings.py`.
 
-The required environment variables are:
+Required environment variables:
 
 ```env
 EMAIL_HOST_USER=your_email_address
@@ -530,67 +643,199 @@ EMAIL_HOST_PASSWORD=your_gmail_app_password
 The system uses email for:
 - Donor confirmation.
 - Administrator donation notifications.
+- Other configured application notifications.
 
-Email delivery is configured to fail silently in the donation notification helpers, with errors logged when exceptions occur.
+Email notification helpers are designed to handle delivery errors without unnecessarily interrupting the main application workflow. Errors are logged when exceptions occur.
 
-## 12. Static Files and Media
+---
 
-Static files:
+## 12. Static Files and Media Storage
+
+FemAgro uses separate static file and media storage configurations.
+
+### Static files
+
+Static source files are maintained in:
 
 ```text
 static/
 ```
 
-Uploaded media:
+The production static file backend is:
 
-```text
-media/
+```python
+whitenoise.storage.CompressedManifestStaticFilesStorage
 ```
 
-Django settings define:
-- `STATIC_URL`
-- `STATIC_ROOT`
-- `STATICFILES_DIRS`
-- `MEDIA_URL`
-- `MEDIA_ROOT`
+Static files are collected during the deployment build:
 
-Image fields use separate upload directories for products, livestock, guides, technology and farmer tips.
+```bash
+python manage.py collectstatic --noinput
+```
 
-For production, configure persistent media storage and an appropriate static file serving mechanism.
+The resulting files are served through WhiteNoise.
 
-## 13. Environment Variables
+### Media storage
 
-The project uses python-decouple to read sensitive settings.
+Local development uses Django filesystem storage.
 
-Required variables:
+Production uses:
+
+```python
+cloudinary_storage.storage.MediaCloudinaryStorage
+```
+
+The Cloudinary storage configuration uses environment variables for:
+- Cloud name.
+- API key.
+- API secret.
+
+The production media backend is selected when `DEBUG=False`.
+
+Cloudinary stores and serves uploaded agricultural images, including product, livestock, guide, technology and gallery images.
+
+### Media migration
+
+The original local media collection contained 542 files.
+
+These files were migrated to Cloudinary using a dedicated management command with SHA-256 verification and a CSV migration report.
+
+The final audit confirmed:
+- 542 local media files.
+- 542 unique report entries.
+- 542 completed entries.
+- No missing files.
+- No reported conflicts or failures.
+
+The original local media folder and backup were retained.
+
+---
+
+## 13. Database Configuration and Production Data
+
+### Local database
+
+During local development, FemAgro uses SQLite when no `DATABASE_URL` is configured.
+
+### Production database
+
+Production uses Neon PostgreSQL.
+
+The database connection is configured through:
+
+```env
+DATABASE_URL=your_private_database_connection_url
+```
+
+The application parses this value through `dj-database-url`.
+
+Production configuration:
+- Requires `DATABASE_URL`.
+- Uses PostgreSQL.
+- Requires SSL.
+- Uses a connection maximum age of 600 seconds.
+- Disables server-side cursors.
+
+Database credentials must remain private.
+
+### Production content import
+
+The initial production database schema was created by applying Django migrations.
+
+The following public content was subsequently imported from local SQLite into Neon PostgreSQL:
+
+| Model | Records |
+|---|---:|
+| Category | 11 |
+| Guide | 11 |
+| Technology | 10 |
+| Product | 74 |
+| Livestock | 37 |
+| ProductImage | 404 |
+| BlogPost | 7 |
+| Testimonial | 3 |
+| **Total** | **557** |
+
+The import preserved original record IDs and foreign-key relationships.
+
+The import used a guarded management command that:
+- Required production configuration.
+- Required PostgreSQL.
+- Checked that destination tables were empty.
+- Loaded the JSON fixture.
+- Verified the final record counts.
+- Used a database transaction to roll back an unsuccessful import.
+
+User accounts, donations, contact messages, seller profiles, marketplace listings and product enquiries were intentionally excluded from the initial public-content import.
+
+A production administrator account was subsequently created directly in the Neon database.
+
+---
+
+## 14. Environment Variables
+
+The project uses python-decouple to read sensitive configuration.
+
+### Local development variables
 
 | Variable | Purpose |
 |---|---|
 | `SECRET_KEY` | Django cryptographic secret |
-| `PAYSTACK_PUBLIC_KEY` | Paystack public key |
-| `PAYSTACK_SECRET_KEY` | Paystack secret key |
+| `DEBUG` | Development debug setting |
+| `ALLOWED_HOSTS` | Allowed hostnames |
+| `DATABASE_URL` | Optional database connection URL |
+| `PAYSTACK_PUBLIC_KEY` | Paystack test public key |
+| `PAYSTACK_SECRET_KEY` | Paystack test secret key |
 | `EMAIL_HOST_USER` | Gmail account |
 | `EMAIL_HOST_PASSWORD` | Gmail app password |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
 
-Keep the `.env` file outside version control.
+### Production variables
 
-## 14. Logging and Error Handling
+Production configuration is maintained privately in the Render environment settings.
 
-The application configures logging for errors originating from `AgricApp.views`.
+Important variables include:
+- `DEBUG`
+- `SECRET_KEY`
+- `ALLOWED_HOSTS`
+- `CSRF_TRUSTED_ORIGINS`
+- `DATABASE_URL`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+- `EMAIL_HOST_USER`
+- `EMAIL_HOST_PASSWORD`
+- `PAYSTACK_PUBLIC_KEY`
+- `PAYSTACK_SECRET_KEY`
 
-The configured file destination is:
+Production `DEBUG` must be set to `False`.
 
-```text
-logs/donation_errors.log
-```
+Never place actual credentials in source code, documentation or GitHub.
 
-The project also has a console logging handler.
+---
 
-Ensure the `logs` directory exists in environments where the file handler is used.
+## 15. Logging and Error Handling
 
-## 15. Security Considerations
+The project configures Django logging with console output for errors.
 
-The application includes several security-related measures:
+Logging covers:
+- Django application errors.
+- Request errors.
+- Errors from `AgricApp.views`.
+
+The production logging configuration uses a console handler, allowing errors to appear in the Render service logs.
+
+Review the Render logs when diagnosing production errors.
+
+The application also uses validation, database transactions and exception handling in relevant workflows, including payment verification and email notifications.
+
+---
+
+## 16. Security Considerations
+
+The application includes:
 - Environment-based secret configuration.
 - Django password validation.
 - CSRF middleware.
@@ -600,24 +845,34 @@ The application includes several security-related measures:
 - Paystack webhook signature verification.
 - Donation submission rate limiting.
 - Duplicate donation submission checks.
+- Production database SSL configuration.
+- Restricted production host configuration.
 
-### Production improvements
+### Production security practices
 
-Before deployment:
-1. Disable Django DEBUG mode.
-2. Configure specific allowed hostnames.
-3. Enforce HTTPS.
-4. Review cookie security settings.
-5. Confirm Paystack live-mode configuration and test callback, manual verification, and webhook handling in production.
-6. Use a production-ready cache for rate limiting.
-7. Review forwarded client IP handling behind proxies.
-8. Configure production database and backups.
-9. Configure secure static and media hosting.
-10. Run Django deployment checks.
+1. Keep `DEBUG=False`.
+2. Use a strong production `SECRET_KEY`.
+3. Restrict `ALLOWED_HOSTS` to trusted hostnames.
+4. Configure trusted HTTPS origins.
+5. Keep database and API credentials private.
+6. Review cookie security settings.
+7. Protect administrator accounts.
+8. Maintain database backups.
+9. Monitor application errors.
+10. Keep payment processing in test mode until appropriately authorized and reviewed.
+11. Never commit `.env` files or database connection strings.
 
-The current development configuration uses SQLite, `DEBUG=True` and `ALLOWED_HOSTS=["*"]`; these should not be copied unchanged into production.
+Run:
 
-## 16. Running the Project
+```bash
+python manage.py check --deploy
+```
+
+Review any deployment warnings before considering the security review complete.
+
+---
+
+## 17. Running and Maintaining the Project
 
 Install dependencies:
 
@@ -637,7 +892,7 @@ Create an administrator:
 python manage.py createsuperuser
 ```
 
-Run the application:
+Run the development server:
 
 ```bash
 python manage.py runserver
@@ -649,25 +904,134 @@ Run system checks:
 python manage.py check
 ```
 
+Run tests:
+
+```bash
+python manage.py test
+```
+
 Check migration state:
 
 ```bash
 python manage.py showmigrations
 ```
 
-## 17. Future Development Opportunities
+Collect static files:
+
+```bash
+python manage.py collectstatic --noinput
+```
+
+Check for missing migrations:
+
+```bash
+python manage.py makemigrations --check
+```
+
+---
+
+## 18. Production Deployment Architecture
+
+FemAgro is deployed using the following services:
+
+### Render
+
+Hosts the Django web application.
+
+Live URL:
+
+https://femagro-project.onrender.com
+
+Build command:
+
+```bash
+pip install -r requirements.txt && python manage.py collectstatic --noinput
+```
+
+Current start command:
+
+```bash
+python manage.py migrate --noinput && gunicorn Agric_Farm.wsgi:application
+```
+
+### Neon
+
+Provides the production PostgreSQL database.
+
+The application connects using the private `DATABASE_URL` environment variable.
+
+### Cloudinary
+
+Provides production image and media storage.
+
+The application uses `MediaCloudinaryStorage` when `DEBUG=False`.
+
+### GitHub
+
+Stores the project source code.
+
+Repository:
+
+https://github.com/walepython/FemAgro_project
+
+### Deployment considerations
+
+- Render Free services may sleep after inactivity.
+- Free hosting plans have resource and usage limitations.
+- Database and media storage plans have their own quotas.
+- Keep backups of important content and database records.
+- Review provider limits before increasing traffic or storage requirements.
+
+---
+
+## 19. Testing
+
+The project has a Django test suite.
+
+The previously completed local test run reported:
+
+```text
+Found 12 test(s).
+
+Ran 12 tests
+
+OK
+```
+
+This confirms that the 12 tests passed in that test run. It does not replace testing the production environment.
+
+Production workflows should also be checked manually, including:
+- Homepage and navigation.
+- Agricultural content pages.
+- Image loading.
+- User login and registration.
+- Administrator login.
+- Seller registration.
+- Seller approval.
+- Listing creation.
+- Public marketplace listings.
+- Buyer enquiries.
+- Donation test-mode behaviour.
+
+---
+
+## 20. Future Development Opportunities
 
 Potential future improvements include:
-- Recurring donation subscriptions.
-- More comprehensive payment reconciliation.
 - Agricultural weather information.
-- Improved crop recommendation features.
-- Dedicated API endpoints for mobile applications.
+- Crop recommendation features.
+- Improved agricultural search.
 - User profiles and saved farming resources.
-- More advanced agricultural search and filtering.
-- Production database migration and deployment automation.
+- Marketplace analytics.
+- Enhanced buyer-seller communication.
+- Mobile application API endpoints.
+- Automated database backup procedures.
+- Improved payment reconciliation.
+- Recurring donations, if a suitable subscription workflow is implemented.
 
-## 18. Repository
+---
+
+## 21. Repository
 
 GitHub:
 
@@ -675,4 +1039,4 @@ https://github.com/walepython/FemAgro_project
 
 ---
 
-**Documentation status:** Prepared from the supplied project configuration, models, views, forms, administration and URL configuration. Verify any future code changes against this document before treating it as a complete record of the application.
+**Documentation status:** Updated to reflect the current FemAgro application architecture, production hosting arrangement, database, media storage, marketplace and initial public-content migration. Always verify model fields, routes and configuration against the current source code when making future changes.

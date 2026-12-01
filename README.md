@@ -1,26 +1,48 @@
-# FemAgro – Agricultural Information Platform
+# FemAgro – Agricultural Information and Marketplace Platform
 
-FemAgro is a Django-based agricultural information platform designed to provide farmers, agricultural enthusiasts and other users with useful farming resources, crop information, livestock management guidance and agricultural technology information.
+FemAgro is a Django-based agricultural information and marketplace platform designed to support farmers, agricultural enthusiasts, buyers and other agricultural stakeholders.
 
-The platform also provides user registration, agricultural articles, contact messaging, and an online donation system powered by Paystack.
+The platform provides structured agricultural information, crop and livestock management resources, farming guides, agricultural technology articles and an agricultural marketplace where approved sellers can publish listings and connect with potential buyers.
+
+FemAgro also includes user authentication, content management, contact messaging and a Paystack-powered donation workflow.
+
+**Live website:** https://femagro-project.onrender.com
+
+**GitHub repository:** https://github.com/walepython/FemAgro_project
+
+---
 
 ## Features
 
 ### Agricultural information
 - Agricultural categories and crop information.
-- Crop details, including botanical names, planting methods, soil types, seasons and harvesting information.
-- Livestock information, including breeds, feeding, housing, breeding and health management.
+- Crop cultivation details, including botanical names, planting methods, soil requirements, seasons and harvesting information.
+- Livestock information covering breeds, feeding, housing, breeding and health management.
 - Additional product and livestock image galleries.
-- Farming guides and educational resources.
+- Agricultural guides and educational resources.
 - Agricultural technology information.
-- Practical farmer tips.
+- Practical farming tips.
+- Agricultural blog articles.
+
+### Agricultural marketplace
+- Seller registration.
+- Seller profiles and business information.
+- Seller verification and approval workflow.
+- Seller dashboard.
+- Marketplace listing creation and management.
+- Product enquiries from potential buyers.
+- Enquiry status tracking.
+- Public marketplace listings.
+- Direct buyer-to-seller contact rather than integrated online marketplace checkout.
 
 ### Content management
 - Django administration dashboard.
-- Create, update and manage agricultural content.
+- Manage agricultural categories, products and livestock.
+- Manage farming guides and technology articles.
+- Manage blog posts and testimonials.
 - CKEditor 5 rich-text editing.
-- Manage categories, products, livestock, guides, blog posts and testimonials.
-- Upload and manage images.
+- Manage marketplace sellers and listing approvals.
+- Manage contact messages and donation records.
 
 ### User functionality
 - User registration.
@@ -30,16 +52,19 @@ The platform also provides user registration, agricultural articles, contact mes
 - Crop filtering by season and soil type.
 - Paginated category listings.
 - Contact form and message management.
+- Seller registration and dashboard access.
 
 ### Donation system
-- Paystack payment initialization.
+- Paystack transaction initialization.
 - Donation records and transaction references.
 - Payment callback and webhook endpoints.
+- Transaction verification.
 - Donation status tracking.
-- Donation progress displayed on the homepage.
 - Donor confirmation and administrator notification emails.
 
-**Note:** The current code includes a monthly donation flag, but recurring subscription billing has not been verified.
+**Payment note:** Paystack is configured for test-mode development and testing. Live payment processing is not enabled as part of this deployment documentation. The monthly donation selection field does not establish recurring subscription billing.
+
+---
 
 ## Technologies Used
 
@@ -47,24 +72,41 @@ The platform also provides user registration, agricultural articles, contact mes
 |---|---|
 | Python | Programming language |
 | Django 6.0.3 | Backend web framework |
-| SQLite | Development database |
+| PostgreSQL | Production database |
+| SQLite | Local development database |
 | HTML | Page structure |
 | CSS | Styling |
 | JavaScript | Frontend interactions |
 | CKEditor 5 | Rich-text editing |
 | Pillow | Image processing |
-| Paystack | Payment integration |
+| Paystack | Donation payment integration (test mode) |
 | Gmail SMTP | Email delivery |
 | python-decouple | Environment variable configuration |
-| Requests | HTTP communication with Paystack |
+| Requests | HTTP communication |
+| Gunicorn | Production application server |
+| WhiteNoise | Static file serving |
+| dj-database-url | Database URL configuration |
+| Cloudinary | Production image and media storage |
+| Render | Web application hosting |
+| Neon | Managed PostgreSQL hosting |
 
-## Project Structure
+---
+
+## Project Architecture
+
+FemAgro follows Django's Model-View-Template (MVT) architecture.
+
+- **Models:** Define application data and database relationships.
+- **Views:** Handle requests, application logic and responses.
+- **Templates:** Provide the HTML presentation layer.
+- **URLs:** Connect incoming requests to the appropriate views.
+
+Important project locations:
 
 ```text
 Agric_Farm/
 │
 ├── Agric_Farm/
-│   ├── __init__.py
 │   ├── settings.py
 │   ├── urls.py
 │   ├── asgi.py
@@ -77,13 +119,11 @@ Agric_Farm/
 │   ├── views.py
 │   ├── forms.py
 │   ├── admin.py
-│   ├── urls.py
-│   └── apps.py
+│   └── urls.py
 │
 ├── template/
 ├── static/
 ├── media/
-├── logs/
 ├── requirements.txt
 ├── manage.py
 ├── .env.example
@@ -92,9 +132,11 @@ Agric_Farm/
 └── DOCUMENTATION.md
 ```
 
-*The structure above is a simplified overview. Your actual template and static directories may contain additional subdirectories.*
+This is a simplified overview; additional application directories and files may exist.
 
-## Installation and Setup
+---
+
+## Installation and Local Development
 
 ### 1. Clone the repository
 
@@ -110,7 +152,7 @@ cd FemAgro_project
 
 ### 3. Create a virtual environment
 
-Windows:
+Windows PowerShell:
 
 ```powershell
 python -m venv venv
@@ -128,33 +170,35 @@ Activate it:
 python -m pip install -r requirements.txt
 ```
 
-
 ### 5. Configure environment variables
 
 Create a `.env` file in the project root, alongside `manage.py`.
 
-Configure the following variables:
+Use `.env.example` as a reference. A typical local development configuration includes:
 
 ```env
-SECRET_KEY=your_django_secret_key
+SECRET_KEY=your_local_django_secret_key
 DEBUG=True
 ALLOWED_HOSTS=localhost,127.0.0.1
 
-# Paystack test credentials for development
+DATABASE_URL=
+
 PAYSTACK_PUBLIC_KEY=your_paystack_test_public_key
 PAYSTACK_SECRET_KEY=your_paystack_test_secret_key
 
 EMAIL_HOST_USER=your_email_address
 EMAIL_HOST_PASSWORD=your_gmail_app_password
+
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
-For local development, use Paystack test credentials.
+Use your own credentials privately. Never commit `.env` to GitHub.
 
-For production, configure your live Paystack credentials privately through your hosting provider's environment-variable settings. Replace the test credentials with the corresponding live credentials only after the production payment flow has been reviewed and approved.
+For local development, an empty `DATABASE_URL` allows the application to use SQLite.
 
-Never commit `.env`, Paystack secret keys, Django secret keys or email passwords to GitHub.
-
-The `PAYSTACK_SECRET_KEY` must remain server-side and must never be exposed in frontend JavaScript or public documentation.
+Cloudinary credentials are used when configuring Cloudinary storage. The local development storage backend uses the local filesystem when `DEBUG=True`.
 
 ### 6. Apply database migrations
 
@@ -168,7 +212,7 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-### 8. Run the development server
+### 8. Start the development server
 
 ```bash
 python manage.py runserver
@@ -181,6 +225,8 @@ http://127.0.0.1:8000/
 ```
 
 The root URL redirects to `/farm/`.
+
+---
 
 ## Application URLs
 
@@ -203,85 +249,236 @@ The root URL redirects to `/farm/`.
 | `/farm/login/` | User login |
 | `/farm/logout/` | User logout |
 | `/farm/donate/` | Donation page |
+| `/farm/marketplace/` | Public marketplace |
+| `/marketplace/seller/register/` | Seller registration |
+| `/marketplace/seller/dashboard/` | Seller dashboard |
+| `/marketplace/admin-dashboard/` | Marketplace administration |
 | `/admin/` | Django administration |
 | `/ckeditor5/` | CKEditor 5 integration |
 
-## Static Files and Uploaded Media
+Additional marketplace routes may be defined in the application URL configuration.
 
-The project uses Django static files and media configuration.
+---
 
-Static files:
+## Marketplace Workflow
+
+FemAgro's marketplace uses a seller approval and direct-contact model.
+
+The general workflow is:
+
+1. A user creates an account or logs in.
+2. The user registers as a seller.
+3. A seller profile is created with a pending verification status.
+4. An administrator reviews the seller registration.
+5. An approved seller can manage marketplace listings.
+6. Potential buyers can view public listings and send product enquiries.
+7. Sellers can manage and respond to enquiries through their dashboard.
+
+The marketplace facilitates buyer-seller contact. It does not currently provide an integrated online checkout or marketplace payment settlement system.
+
+---
+
+## Database Configuration
+
+FemAgro supports two database configurations:
+
+| Environment | Database |
+|---|---|
+| Local development | SQLite |
+| Production | Neon PostgreSQL |
+
+The database connection is configured through `DATABASE_URL`.
+
+Production configuration requires a database URL and enables SSL for PostgreSQL connections.
+
+The application also disables PostgreSQL server-side cursors for compatibility with the production connection configuration.
+
+Database credentials must be stored in private environment variables, never in source code.
+
+### Production database content
+
+The initial production content import transferred 557 public records:
+
+| Content type | Records |
+|---|---:|
+| Categories | 11 |
+| Guides | 11 |
+| Technologies | 10 |
+| Products | 74 |
+| Livestock | 37 |
+| Product images | 404 |
+| Blog posts | 7 |
+| Testimonials | 3 |
+| **Total** | **557** |
+
+User accounts, donations, contact messages and marketplace account-related records were intentionally excluded from this initial public-content import.
+
+---
+
+## Static Files and Media Storage
+
+### Static files
+
+FemAgro uses Django static files and WhiteNoise for production static file handling.
+
+The production static storage backend is:
 
 ```python
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
-]
+whitenoise.storage.CompressedManifestStaticFilesStorage
 ```
 
-Uploaded media:
+Build and collect static files using:
+
+```bash
+python manage.py collectstatic --noinput
+```
+
+### Media files
+
+Local development uses Django filesystem storage.
+
+Production uses Cloudinary through:
 
 ```python
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+cloudinary_storage.storage.MediaCloudinaryStorage
 ```
 
-During development, Django serves these files through the development URL configuration.
+Cloudinary stores and serves uploaded images, including agricultural products, livestock, guides, technology articles and gallery images.
 
-For production, configure a suitable static and media file serving solution.
+Production Cloudinary credentials must be configured privately through the hosting provider's environment settings.
 
+Do not commit Cloudinary API credentials or expose them in public documentation.
 
-## Payment Integration
+---
 
-FemAgro uses Paystack to process agricultural project donations.
+## Donation Payment Integration
 
-The donation integration includes:
+FemAgro integrates Paystack for donation transaction initialization and verification.
+
+The integration includes:
 
 - Transaction initialization.
 - Payment redirection.
 - Transaction verification.
-- Payment callback handling.
-- Paystack webhook processing.
+- Callback handling.
+- Webhook processing.
 - Donation status updates.
 - Donor confirmation emails.
 - Administrator notification emails.
 
-### Payment verification and security
-
 Before a donation is marked as paid, the application verifies the transaction with Paystack.
 
-The verification helper checks:
-
-- Successful transaction status.
+The verification process checks:
+- Transaction status.
 - Exact transaction reference.
 - Expected donation amount in kobo.
 - NGN currency.
 
-The callback, manual verification view and webhook use the transaction verification helper.
+The webhook validates the `X-Paystack-Signature` using HMAC SHA512 before processing an event.
 
-The webhook also validates the `X-Paystack-Signature` using HMAC SHA512 before processing the event.
+Donation updates use database transaction handling and row locking to help prevent duplicate processing.
 
-Donation updates are protected against duplicate processing using a database transaction and row locking.
+### Payment configuration
 
-### Paystack test and live modes
+Paystack test credentials are used for development and testing.
 
-- Use test credentials during development and testing.
-- Use live credentials only in the approved production environment.
-- Configure credentials through private environment variables.
-- Never commit secret credentials to GitHub.
-- Ensure the production callback and webhook URLs use HTTPS.
+Live payment processing is not enabled by this deployment setup. Any future production payment activation requires an authorized account holder to review and configure the payment provider's production account and credentials.
 
-The application currently supports one-time donation processing. The monthly donation field does not establish recurring subscription billing.
+The monthly donation selection does not currently establish recurring billing.
+
+---
+
+## Email Configuration
+
+FemAgro uses Gmail SMTP for application email delivery.
+
+Required variables:
+
+```env
+EMAIL_HOST_USER=your_email_address
+EMAIL_HOST_PASSWORD=your_gmail_app_password
+```
+
+Email is used for donation notifications and other configured application messages.
+
+Use a Gmail App Password where required. Keep the password private.
+
+---
+
+## Production Deployment
+
+FemAgro is deployed using the following architecture:
+
+| Component | Service |
+|---|---|
+| Application hosting | Render |
+| Production database | Neon PostgreSQL |
+| Media storage | Cloudinary |
+| Source control | GitHub |
+| Application server | Gunicorn |
+| Static file serving | WhiteNoise |
+
+### Live deployment
+
+```text
+https://femagro-project.onrender.com
+```
+
+### Render build command
+
+```bash
+pip install -r requirements.txt && python manage.py collectstatic --noinput
+```
+
+### Render start command
+
+The current deployment start command runs database migrations before starting Gunicorn:
+
+```bash
+python manage.py migrate --noinput && gunicorn Agric_Farm.wsgi:application
+```
+
+### Production environment variables
+
+Configure these privately in the Render service environment settings:
+
+| Variable | Purpose |
+|---|---|
+| `DEBUG` | Production debug setting; `False` |
+| `SECRET_KEY` | Production Django secret |
+| `ALLOWED_HOSTS` | Allowed production hostname |
+| `CSRF_TRUSTED_ORIGINS` | Trusted HTTPS origin |
+| `DATABASE_URL` | Neon PostgreSQL connection URL |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `EMAIL_HOST_USER` | Email account |
+| `EMAIL_HOST_PASSWORD` | Email app password |
+| `PAYSTACK_PUBLIC_KEY` | Paystack test public key |
+| `PAYSTACK_SECRET_KEY` | Paystack test secret key |
+
+Never put actual secret values in README files, source code or GitHub.
+
+### Deployment notes
+
+- Production uses PostgreSQL, not the local SQLite database.
+- Production media files use Cloudinary.
+- Static files are collected during the Render build.
+- Database migrations are applied during service startup using the configured start command.
+- Render Free services may sleep after inactivity and may have resource limitations.
+- Neon and Cloudinary usage is subject to their respective plans and quotas.
+
+---
 
 ## Development Checks
 
-Run Django's system checks:
+Run Django system checks:
 
 ```bash
 python manage.py check
 ```
 
-Check for missing model migrations:
+Check for missing migrations:
 
 ```bash
 python manage.py makemigrations --check
@@ -293,30 +490,63 @@ Apply migrations:
 python manage.py migrate
 ```
 
-## Production Deployment Considerations
+Run tests:
 
-Before deploying FemAgro:
+```bash
+python manage.py test
+```
 
-1. Set `DEBUG=False`.
-2. Configure `ALLOWED_HOSTS` with the actual domain.
-3. Store all credentials in secure environment variables.
-4. Use HTTPS.
-5. Configure production static and media storage.
-6. Review payment verification and webhook handling.
-7. Configure an appropriate production database.
-8. Configure logging and email delivery.
-9. Run Django's deployment security checks.
+Check migration status:
 
-Run:
+```bash
+python manage.py showmigrations
+```
+
+Run deployment checks:
 
 ```bash
 python manage.py check --deploy
 ```
 
+---
+
+## Security Considerations
+
+- Keep `DEBUG=False` in production.
+- Use a strong production `SECRET_KEY`.
+- Restrict `ALLOWED_HOSTS` to trusted hostnames.
+- Configure HTTPS and trusted CSRF origins.
+- Keep database, email, Paystack and Cloudinary credentials private.
+- Use secure cookie settings in production.
+- Maintain database backups.
+- Review administrator accounts and access permissions.
+- Keep payment processing in test mode until appropriately authorized and reviewed.
+- Never commit `.env` files or database connection strings.
+
+---
+
+## Future Development Opportunities
+
+Potential improvements include:
+
+- Agricultural weather information.
+- Crop recommendation features.
+- Advanced agricultural search.
+- User profiles and saved farming resources.
+- Marketplace enhancements and seller analytics.
+- Improved buyer-seller communication.
+- Agricultural APIs for mobile applications.
+- More comprehensive database backup automation.
+- Additional payment reconciliation features.
+
+---
+
 ## Repository
 
-GitHub: https://github.com/walepython/FemAgro_project
+GitHub:
+
+https://github.com/walepython/FemAgro_project
 
 ## License
 
-Add your chosen open-source or proprietary license before distributing the project.
+Add a chosen open-source or proprietary license before distributing the project.
