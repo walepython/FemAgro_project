@@ -375,15 +375,6 @@ body {
     background:#15803d;
 } */
 
-/* Responsive */
-@media (max-width: 900px) {
-    .testimonial-grid {
-        grid-template-columns: 1fr;
-        max-width: 580px;
-        margin: 0px auto 0;
-    }
-}
-
 /* Fallback when no image_url is provided */
 .tcard-avatar {
     width: 80px;
@@ -556,45 +547,356 @@ body {
     border-radius:20px;
     text-align:center;
 }
-/* Responsive */
-@media (max-width: 900px) {
-    .class3 {
-          grid-template-columns: repeat(3, 1fr);
-          max-width: 820px;
-          margin: 0px auto 0;
-        }
-    /* .class3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
-    margin-top: 0px;
-    text-align: center;
-} */
+
+/* =========================================
+   FEMAGRO HOMEPAGE RESPONSIVE FIX
+   ========================================= */
+
+/* General responsive protection */
+html,
+body {
+    width: 100%;
+    max-width: 100%;
 }
 
-/* ═══════════════════════════════
-   RESPONSIVE
-═══════════════════════════════ */
+body {
+    overflow-x: clip;
+}
+
+.content,
+.section,
+.class1,
+.G8,
+.fundraising-section {
+    max-width: 100%;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* TABLETS */
 @media (max-width: 900px) {
-    .category-grid  { grid-template-columns: repeat(2, 1fr); }
-    .products-grid  { grid-template-columns: repeat(2, 1fr); }
-    .cat-card-img img {
-    top: 8px;   /* move image inside card */
-    left: 70px;
+
+    .category-grid,
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .cat-card-img img {
+        left: 16px;
+        right: 16px;
+        width: calc(100% - 32px);
+        height: 140px;
+        object-fit: cover;
+    }
+
     .cat-icon-badge {
-    top: 7px;
-    right: 75px;
+        right: 20px;
+    }
 
-   }
+    .testimonial-grid {
+        grid-template-columns: 1fr;
+        max-width: 580px;
+        margin: 20px auto 0;
+    }
+    .class3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px;
+    }
+    .blog-card,
+    .blog-content {
+        width: 100%;
+        min-width: 0;
+    }
+    .blog-img-wrap {
+        width: 80%;
+    }
+    .G4 {
+        flex-wrap: wrap;
+        padding: 20px;
+    }
+    .G5 {
+        max-width: 100%;
+    }
+    .G8 {
+        padding: 40px 20px;
+    }
 }
 
-@media (max-width: 540px) {
-    .hero-title     { font-size: 1.9rem; }
-    .category-grid  { grid-template-columns: 1fr; }
-    .products-grid  { grid-template-columns: 1fr; }
-    .section        { padding-bottom: 48px; }
+
+/* MOBILE PHONES */
+@media (max-width: 600px) {
+
+    /* Prevent child elements from expanding the page */
+    *,
+    *::before,
+    *::after {
+        min-width: 0;
+    }
+    .section {
+        width: 100%;
+        padding: 0 12px 40px;
+    }
+    /* HERO */
+    .fave {
+        width: 94%;
+        height: auto;
+        padding: 30px 15px;
+    }
+    .fave h2 {
+        font-size: 23px;
+        line-height: 1.4;
+    }
+    #p1 {
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    #Get {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    /* ABOUT SECTION */
+    #fave {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 20px 15px;
+    }
+    #fave > div {
+        width: 100%;
+        text-align: center;
+    }
+    #fave h3 br,
+    #fave .p2 br {
+        display: none;
+    }
+    #fave .img {
+        width: 100%;
+        max-width: 300px;
+        height: auto;
+        display: block;
+        margin: auto;
+    }
+    /* SERVICES */
+    .dove {
+        padding: 0 10px;
+    }
+    .p3 {
+        font-size: 15px;
+        line-height: 1.6;
+        padding: 0 8px;
+    }
+    .p3 br {
+        display: none;
+    }
+    .png {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        width: 100%;
+        padding: 8px;
+    }
+    .png > #img {
+        width: 100%;
+        min-width: 0;
+        padding: 8px;
+        overflow: hidden;
+    }
+    .png > #img img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: contain;
+    }
+    .png > #img p {
+        font-size: 14px;
+        line-height: 1.45;
+        overflow-wrap: break-word;
+    }
+    .png > #img br {
+        display: none;
+    }
+    /* CATEGORIES */
+    .category-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+    .cat-card {
+        width: 100%;
+        margin-top: 20px !important;
+    }
+
+    .cat-card-img img {
+        left: 16px;
+        right: 16px;
+        width: calc(100% - 32px);
+        height: 140px;
+        object-fit: cover;
+    }
+
+    .cat-icon-badge {
+        right: 20px;
+    }
+
+    /* FEATURED PRODUCTS */
+    .products-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .prod-card {
+        width: 100%;
+    }
+
+    .prod-card img {
+        width: 100%;
+        height: 190px;
+        object-fit: cover;
+    }
+
+    /* TECHNOLOGY SECTION */
+    .G1 {
+        width: 94%;
+        height: auto;
+        padding: 25px 15px;
+    }
+
+    .G1 h2 {
+        font-size: 22px;
+        line-height: 1.4;
+    }
+
+    .G23 {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    /* BENEFITS */
+    .G4 {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        padding: 15px;
+    }
+
+    .G4 > div {
+        width: 100%;
+    }
+
+    .G4 p br {
+        display: none;
+    }
+
+    .G5 {
+        width: 100%;
+        height: auto;
+        padding: 20px;
+    }
+
+    /* TESTIMONIALS */
+    .G8 {
+        padding: 35px 15px;
+    }
+
+    .G8 br {
+        display: none;
+    }
+
+    .testimonial-grid {
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 16px;
+    }
+
+    .testimonial-card {
+        width: 100%;
+        padding: 18px;
+    }
+
+    .tcard-top img,
+    .tcard-avatar {
+        width: 65px;
+        height: 75px;
+    }
+
+    /* BLOG */
+    .class1 {
+        width: 100%;
+        padding: 20px 15px;
+    }
+
+    .class2 {
+        width: 100%;
+    }
+
+    .class2 br {
+        display: none;
+    }
+
+    .class3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 30px;
+        margin: 20px auto;
+    }
+
+    .blog-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .blog-img-wrap {
+        width: 100%;
+        max-width: 260px;
+        height: 180px;
+    }
+
+    .blog-content {
+        width: 100%;
+        max-width: 100%;
+        padding: 0 5px;
+    }
+
+    .blog-content h4 {
+        font-size: 17px;
+    }
+
+    #class4 {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* DONATION */
+    .fundraising-section,
+    .fundraising-section .container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .fundraising-section .container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .impact-grid,
+    .supporters-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fundraising-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fundraising-image img {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+    }
 }
+
 </style>
 {% endblock %}
 
