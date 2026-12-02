@@ -236,41 +236,32 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
     </div>
 
 </header>
+
 <script>
-
-    // ✅ Search only submits when user presses Enter or clicks search icon
-const searchInput = document.querySelector('.search-input');
-
-if (searchInput) {
-    // Submit on Enter key
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            const q = this.value.trim();
-            if (q) {
-                window.location.href = '/farm/search/?q=' + encodeURIComponent(q);
+    (function () {
+        const navbarSearchInput = document.querySelector('.navbar-search .search-input');
+        const navbarSearchForm = document.querySelector('.navbar-search');
+    
+        if (!navbarSearchInput || !navbarSearchForm) {
+            return;
+        }
+    
+        // Submit search when Enter is pressed
+        navbarSearchInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+    
+                if (this.value.trim()) {
+                    navbarSearchForm.submit();
+                }
             }
-        }
-    });
-
-    // Clear on Escape
-    searchInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            this.value = '';
-            this.blur();
-        }
-    });
-}
-
-// Also make the search form submit to the right URL
-const searchForm = document.querySelector('.navbar-search');
-if (searchForm) {
-    searchForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const q = searchInput.value.trim();
-        if (q) {
-            window.location.href = '/farm/search/?q=' + encodeURIComponent(q);
-        }
-    });
-}
-</script>
+    
+            // Clear search when Escape is pressed
+            if (event.key === 'Escape') {
+                this.value = '';
+                this.blur();
+            }
+        });
+    })();
+    </script>
+    
