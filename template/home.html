@@ -129,6 +129,7 @@ body {
     left: 30px;
     right: 16px;
     height: 140px;
+    width: calc(100% - 59px);
     border-radius: 10px;
     overflow: hidden;
 }
@@ -586,7 +587,7 @@ img {
     .cat-card-img img {
         left: 16px;
         right: 16px;
-        width: calc(100% - 32px);
+        width: calc(100% - 36px);
         height: 140px;
         object-fit: cover;
     }
@@ -731,7 +732,7 @@ img {
     .cat-card-img img {
         left: 16px;
         right: 16px;
-        width: calc(100% - 32px);
+        width: calc(100% - 36px);
         height: 140px;
         object-fit: cover;
     }
@@ -1524,4 +1525,5 @@ img {
         document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     </script>
- {% endblock %}
+
+{% endblock %}
